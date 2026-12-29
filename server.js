@@ -10,6 +10,101 @@ const ORDERS_FILE = isVercel ? path.join('/tmp', 'orders.json') : path.join(__di
 const CAPI_CONFIG_FILE = isVercel ? path.join('/tmp', 'capi_config.json') : path.join(__dirname, 'capi_config.json');
 
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'dropshippingadmin';
+const AURA_API_KEY = process.env.AURA_API_KEY || 'aura_live_9234c31b6b3ff3411f9c7c6e29fdb97a';
+const AURA_CHECKOUT_URL = 'https://gatewayws.vercel.app/api/v1/checkout/create';
+
+function ensurePointAmount(rawAmount, base = 199) {
+  const num = Number(rawAmount);
+  if (Number.isFinite(num) && num > 0) {
+    const rounded = Number(num.toFixed(2));
+    if (Math.round((rounded % 1) * 100) !== 0) {
+      return rounded;
+    }
+    const baseInt = Math.floor(rounded);
+    const cents = Math.floor(Math.random() * 99) + 1;
+    return Number((baseInt + cents / 100).toFixed(2));
+  }
+  const cents = Math.floor(Math.random() * 99) + 1;
+  return Number((base + cents / 100).toFixed(2));
+}
+
+function createAuraCheckout({ amount, customerName, note }) {
+  return new Promise((resolve, reject) => {
+    const payload = JSON.stringify({
+      amount: Number(amount),
+      customerName: customerName || 'Customer',
+      note: note || 'International Dropshipping 18-Page Guide'
+    });
+
+    const parsed = new URL(AURA_CHECKOUT_URL);
+    const req = https.request({
+      hostname: parsed.hostname,
+      path: parsed.pathname,
+      method: 'POST',
+      headers: {
+        'x-api-key': AURA_API_KEY,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(body || '{}');
+          if (res.statusCode >= 200 && res.statusCode < 300 && json.success && json.checkoutUrl) {
+            resolve(json);
+          } else {
+            reject(new Error(json.error || json.message || `Gateway returned HTTP ${res.statusCode}`));
+          }
+        } catch (err) {
+          reject(new Error(`Invalid gateway response (${res.statusCode})`));
+        }
+      });
+    });
+
+    req.on('error', reject);
+    req.setTimeout(15000, () => {
+      req.destroy(new Error('Gateway request timed out'));
+    });
+    req.write(payload);
+    req.end();
+  });
+}
+
+function getAuraOrderStatus(gatewayOrderId) {
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: 'gatewayws.vercel.app',
+      path: `/api/v1/checkout/${encodeURIComponent(gatewayOrderId)}`,
+      method: 'GET',
+      headers: {
+        'x-api-key': AURA_API_KEY
+      }
+    }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(body || '{}');
+          if (res.statusCode >= 200 && res.statusCode < 300 && json.success && json.order) {
+            resolve(json.order);
+          } else {
+            reject(new Error(json.error || json.message || `Gateway returned HTTP ${res.statusCode}`));
+          }
+        } catch (err) {
+          reject(new Error(`Invalid gateway response (${res.statusCode})`));
+        }
+      });
+    });
+
+    req.on('error', reject);
+    req.setTimeout(12000, () => {
+      req.destroy(new Error('Gateway status request timed out'));
+    });
+    req.end();
+  });
+}
 
 function readCapiConfig() {
   try {
@@ -191,7 +286,8 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon'
+  '.ico': 'image/x-icon',
+  '.pdf': 'application/pdf'
 };
 
 async function readOrders() {
@@ -348,6 +444,153 @@ async function handleRequest(req, res) {
       orderCount: orders.length,
       timestamp: new Date().toISOString()
     }));
+    return;
+  }
+
+  // API 1B: Create Aura / GatewayWS Checkout Session (always with decimal/point amount)
+  if ((reqPath === '/api/order/checkout' || reqPath.endsWith('/order/checkout')) && req.method === 'POST') {
+    const data = await parseBody(req);
+    const orders = await readOrders();
+    const pointAmount = ensurePointAmount(data.amount, 199);
+    const customerName = (data.name || data.customerName || '').trim() || 'Guest';
+
+    try {
+      const gwRes = await createAuraCheckout({
+        amount: pointAmount,
+        customerName,
+        note: data.note || 'International Dropshipping 18-Page Guide'
+      });
+
+      const newOrder = {
+        id: `ord_${Date.now()}`,
+        order_id: gwRes.orderId || `lead_${(data.phone || '').replace(/\D/g, '') || Date.now()}`,
+        gateway_order_id: gwRes.orderId || null,
+        name: customerName,
+        email: (data.email || '').trim(),
+        phone: (data.phone || '').trim(),
+        amount: Number(gwRes.amount || pointAmount),
+        status: 'ABANDONED',
+        contacted: false,
+        payment_id: gwRes.orderId || null,
+        date: new Date().toISOString()
+      };
+
+      orders.unshift(newOrder);
+      await saveOrders(orders);
+
+      sendMetaCapiEvent('InitiateCheckout', data.eventId, {
+        name: newOrder.name,
+        email: newOrder.email,
+        phone: newOrder.phone,
+        amount: newOrder.amount,
+        test_code: data.test_code
+      }, req).catch(err => console.warn('CAPI InitiateCheckout note:', err.message));
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        orderId: newOrder.id,
+        gatewayOrderId: gwRes.orderId,
+        amount: newOrder.amount,
+        checkoutUrl: gwRes.checkoutUrl,
+        dynamicUpiUrl: gwRes.dynamicUpiUrl,
+        dynamicQrDataUrl: gwRes.dynamicQrDataUrl
+      }));
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
+    return;
+  }
+
+  // API 1C: Verify Aura / GatewayWS Payment Status & Mark Order PAID
+  if ((reqPath === '/api/order/verify' || reqPath.endsWith('/order/verify')) && (req.method === 'GET' || req.method === 'POST')) {
+    const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const data = req.method === 'POST' ? await parseBody(req) : {};
+    const gatewayOrderId = (data.gatewayOrderId || parsedUrl.searchParams.get('gatewayOrderId') || '').trim();
+    const orderId = (data.orderId || parsedUrl.searchParams.get('orderId') || '').trim();
+    const eventId = (data.eventId || parsedUrl.searchParams.get('eventId') || '').trim();
+    const testCode = (data.test_code || parsedUrl.searchParams.get('test_code') || '').trim();
+
+    if (!gatewayOrderId) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Missing gatewayOrderId' }));
+      return;
+    }
+
+    try {
+      const gwOrder = await getAuraOrderStatus(gatewayOrderId);
+      const gwStatus = String(gwOrder.status || '').toUpperCase();
+      const isPaid = Boolean(gwOrder.verifiedAt) || ['PAID', 'SUCCESS', 'COMPLETED', 'VERIFIED', 'SETTLED'].includes(gwStatus);
+
+      if (isPaid) {
+        const orders = await readOrders();
+        let matched = orders.find(o =>
+          (orderId && o.id === orderId) ||
+          o.gateway_order_id === gatewayOrderId ||
+          o.order_id === gatewayOrderId ||
+          o.payment_id === gatewayOrderId
+        );
+
+        const wasAlreadyPaid = matched && matched.status === 'PAID';
+
+        if (matched) {
+          matched.status = 'PAID';
+          matched.payment_id = gatewayOrderId;
+          matched.paid_at = matched.paid_at || gwOrder.verifiedAt || new Date().toISOString();
+          if (gwOrder.amount) matched.amount = Number(gwOrder.amount);
+        } else {
+          matched = {
+            id: orderId || `ord_${Date.now()}`,
+            order_id: gatewayOrderId,
+            gateway_order_id: gatewayOrderId,
+            name: gwOrder.customerName || 'Customer',
+            email: '',
+            phone: '',
+            amount: Number(gwOrder.amount) || 1.2,
+            status: 'PAID',
+            contacted: false,
+            payment_id: gatewayOrderId,
+            date: new Date().toISOString(),
+            paid_at: gwOrder.verifiedAt || new Date().toISOString()
+          };
+          orders.unshift(matched);
+        }
+
+        await saveOrders(orders);
+
+        if (!wasAlreadyPaid) {
+          sendMetaCapiEvent('Purchase', eventId || `ev_pur_${gatewayOrderId}`, {
+            name: matched.name,
+            email: matched.email,
+            phone: matched.phone,
+            amount: matched.amount,
+            test_code: testCode
+          }, req).catch(err => console.warn('CAPI Purchase note:', err.message));
+        }
+
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          verified: true,
+          status: gwStatus || 'PAID',
+          gatewayOrderId,
+          amount: matched.amount
+        }));
+        return;
+      }
+
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        success: true,
+        verified: false,
+        status: gwStatus || 'PENDING',
+        gatewayOrderId
+      }));
+    } catch (err) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: err.message }));
+    }
     return;
   }
 
@@ -525,7 +768,7 @@ async function handleRequest(req, res) {
       name: (data.name || 'Manual Customer').trim(),
       email: (data.email || '').trim(),
       phone: (data.phone || '').trim(),
-      amount: Number(data.amount) || 199,
+      amount: Number(data.amount) || 119,
       status: data.status || 'PAID',
       contacted: Boolean(data.contacted),
       payment_id: data.payment_id || `manual_pay_${Date.now()}`,
