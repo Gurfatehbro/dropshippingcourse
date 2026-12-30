@@ -144,24 +144,25 @@
       align-items: start;
     }
 
-    /* Left: Product Gallery Column */
+    /* Left: Product Playbook Card Column */
     .product-visual-col {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      align-items: center;
     }
 
     .book-image-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      background: rgba(0, 0, 0, 0.18);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      background: rgba(14, 15, 18, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
       overflow: hidden;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
     }
 
     .book-main-img {
@@ -172,102 +173,153 @@
     }
 
     .book-image-wrap:hover .book-main-img {
-      transform: scale(1.025);
+      transform: scale(1.02);
     }
 
-    .gallery-thumbs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    /* Circular Instant Access Badge */
+    .instant-circle-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(14, 15, 18, 0.92);
+      border: 1.5px solid var(--cta);
+      color: var(--cta);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.64rem;
+      font-weight: 800;
+      line-height: 1.15;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      z-index: 3;
     }
 
-    .thumb-btn {
+    /* In-Card Prev / Next Arrow Controls */
+    .card-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(14, 15, 18, 0.88);
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--gold);
+      justify-content: center;
       cursor: pointer;
-      text-align: left;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      z-index: 4;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .thumb-btn:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .thumb-btn.active {
+    .card-arrow-btn:hover {
+      background: var(--cta);
+      color: var(--bg-void);
       border-color: var(--cta);
-      background: rgba(14, 15, 18, 0.94);
-      color: var(--cta);
     }
 
-    .thumb-btn:focus-visible {
+    .card-arrow-btn:focus-visible {
       outline: 2px solid var(--cta);
       outline-offset: 2px;
     }
 
-    .thumb-img {
-      width: 44px;
-      height: 44px;
-      border-radius: 6px;
-      object-fit: cover;
+    .card-arrow-prev { left: 12px; }
+    .card-arrow-next { right: 12px; }
+
+    .card-slide-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(14, 15, 18, 0.88);
       border: 1px solid var(--border);
-      flex-shrink: 0;
+      color: var(--gold);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      z-index: 3;
+      white-space: nowrap;
+      pointer-events: none;
     }
 
-    .thumb-meta {
+    /* Sticky Bottom Floating Pay Strip */
+    .floating-pay-strip {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 900;
+      background: rgba(14, 15, 18, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-strong);
+      padding: 10px 18px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .floating-pay-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .floating-pay-meta {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
     }
 
-    .thumb-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      line-height: 1.2;
+    .floating-pay-price {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cta);
+      line-height: 1.1;
     }
 
-    .thumb-sub {
-      font-size: 0.68rem;
+    .floating-pay-price del {
+      font-size: 0.82rem;
+      font-weight: 600;
       color: var(--gold-subtle);
     }
 
-    .thumb-btn.active .thumb-sub {
-      color: var(--cta);
-      opacity: 0.9;
+    .floating-pay-sub {
+      font-size: 0.7rem;
+      color: var(--gold-muted);
+      font-weight: 600;
     }
 
-    .gallery-specs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: var(--bg-surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .spec-pill {
-      padding: 4px 6px;
-      text-align: center;
-    }
-
-    .spec-pill-val {
-      font-size: 0.78rem;
+    .floating-pay-btn {
+      background: var(--cta);
+      color: var(--bg-void);
+      border: none;
+      border-radius: 8px;
+      padding: 11px 20px;
+      font-family: inherit;
+      font-size: 0.92rem;
       font-weight: 800;
-      color: var(--cta);
-      margin-bottom: 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
-    .spec-pill-lbl {
-      font-size: 0.68rem;
-      color: var(--gold-subtle);
+    .floating-pay-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(61, 217, 92, 0.28);
     }
 
     /* Right: Details & Direct Checkout */
@@ -840,11 +892,11 @@
 
     @media (max-width: 900px) {
       body {
-        padding-bottom: 28px;
+        padding-bottom: 76px;
       }
 
       .top-banner {
-        font-size: 0.76rem;
+        font-size: 0.75rem;
         padding: 8px 12px;
         line-height: 1.35;
       }
@@ -856,62 +908,31 @@
 
       .product-main-card {
         grid-template-columns: 1fr;
-        padding: 8px 0 18px;
-        gap: 18px;
-      }
-
-      .product-visual-col {
-        gap: 10px;
+        padding: 6px 0 16px;
+        gap: 14px;
       }
 
       .book-image-wrap {
-        max-width: 210px;
+        max-width: 280px;
         margin: 0 auto;
-        border-radius: 12px;
+        border-radius: 16px;
       }
 
-      .gallery-thumbs {
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
+      .instant-circle-badge {
+        width: 58px;
+        height: 58px;
+        top: 10px;
+        right: 10px;
+        font-size: 0.56rem;
       }
 
-      .thumb-btn {
-        padding: 6px 8px;
-        gap: 8px;
-      }
-
-      .thumb-img {
+      .card-arrow-btn {
         width: 34px;
         height: 34px;
       }
 
-      .thumb-title {
-        font-size: 0.72rem;
-      }
-
-      .thumb-sub {
-        font-size: 0.64rem;
-      }
-
-      .gallery-specs {
-        padding: 8px 6px;
-        gap: 6px;
-      }
-
-      .spec-pill {
-        padding: 2px 4px;
-      }
-
-      .spec-pill-val {
-        font-size: 0.72rem;
-      }
-
-      .spec-pill-lbl {
-        font-size: 0.62rem;
-      }
-
       .product-info-col {
-        padding: 18px 16px;
+        padding: 16px 15px;
         border-radius: 14px;
       }
 
@@ -1114,41 +1135,22 @@
     <!-- ==================== MAIN PRODUCT SHOWCASE & CHECKOUT ==================== -->
     <section class="product-main-card">
 
-      <!-- Gallery Column -->
+      <!-- Playbook Card Column -->
       <div class="product-visual-col">
         <div class="book-image-wrap">
-          <img src="assets/images/book-front.jpg" alt="International Dropshipping From India Blueprint eBook Cover"
+          <div class="instant-circle-badge">
+            <span>Instant</span>
+            <span>Access</span>
+          </div>
+          <button type="button" class="card-arrow-btn card-arrow-prev" onclick="toggleCover()" aria-label="Previous cover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <img src="assets/images/book-front.jpg" alt="International Dropshipping From India 18-Page Guide Cover"
             class="book-main-img" id="bookImg">
-        </div>
-        <div class="gallery-thumbs">
-          <button type="button" class="thumb-btn active" id="btnFront" onclick="showCover('front')">
-            <img src="assets/images/book-front.jpg" alt="" class="thumb-img">
-            <span class="thumb-meta">
-              <span class="thumb-title">Front Cover</span>
-              <span class="thumb-sub">Blueprint Edition</span>
-            </span>
+          <button type="button" class="card-arrow-btn card-arrow-next" onclick="toggleCover()" aria-label="Next cover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
-          <button type="button" class="thumb-btn" id="btnBack" onclick="showCover('back')">
-            <img src="assets/images/book-back.jpg" alt="" class="thumb-img">
-            <span class="thumb-meta">
-              <span class="thumb-title">Bundle &amp; Inside</span>
-              <span class="thumb-sub">13 Chapters + Templates</span>
-            </span>
-          </button>
-        </div>
-        <div class="gallery-specs">
-          <div class="spec-pill">
-            <div class="spec-pill-val">18 Pages</div>
-            <div class="spec-pill-lbl">Easy Hinglish</div>
-          </div>
-          <div class="spec-pill">
-            <div class="spec-pill-val">13 Chapters</div>
-            <div class="spec-pill-lbl">Step-by-Step</div>
-          </div>
-          <div class="spec-pill">
-            <div class="spec-pill-val">Instant</div>
-            <div class="spec-pill-lbl">Digital Access</div>
-          </div>
+          <div class="card-slide-pill" id="slideLabel">Front Cover &bull; 1 / 2</div>
         </div>
       </div>
 
@@ -1158,14 +1160,13 @@
           <div class="deal-badge">80% OFF &bull; LAUNCH EDITION</div>
           <div class="rating-inline">
             <span class="stars" aria-hidden="true">★★★★★</span>
-            <span>18-Page Guide + Templates</span>
+            <span>Easy Hinglish PDF</span>
           </div>
         </div>
 
         <h1 class="product-title">How to Start International Dropshipping From India</h1>
         <p class="product-subtitle">
-          A complete beginner guide in easy Hinglish for Indian founders to sell to the USA, UK, Canada &amp; Australia,
-          accept prepaid USD payments via International Razorpay, and ship worldwide without packing boxes.
+          Sell to USA, UK, Canada &amp; Australia from India, accept prepaid USD via International Razorpay, and ship without packing boxes.
         </p>
 
         <!-- Price Anchor -->
@@ -1173,7 +1174,7 @@
           <div>
             <div
               style="font-size: 0.72rem; font-weight: 700; color: var(--gold-subtle); text-transform: uppercase; letter-spacing: 0.05em;">
-              One-Time Payment &bull; Instant Access</div>
+              One-Time Payment &bull; Instant PDF</div>
             <div class="price-left">
               <span class="price-current">₹199</span>
               <span class="price-cut">₹999</span>
@@ -1185,30 +1186,22 @@
         <!-- Inclusions Checklist -->
         <ul class="included-list">
           <li>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>18-Page Beginner Guide:</strong> 13 clear chapters in easy Hinglish</span>
+            <span><strong>18-Page Guide:</strong> 13 clear chapters in easy Hinglish</span>
           </li>
           <li>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>Copy-Paste Templates:</strong> Supplier EN/CN outreach, shipping &amp; cart emails + 25s ad
-              script</span>
+            <span><strong>Copy-Paste Templates:</strong> Supplier messages, emails &amp; 25s ad script</span>
           </li>
           <li>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span><strong>International Razorpay Setup:</strong> 7-step India setup with ₹0 US-company cost</span>
-          </li>
-          <li>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span><strong>10-Point Launch Checklist &amp; Profit Math:</strong> Ready-to-verify numbers before running
-              ads</span>
+            <span><strong>7-Step Razorpay Setup:</strong> ₹0 US-company cost + 10-point checklist</span>
           </li>
         </ul>
 
@@ -1477,6 +1470,22 @@
 
   </main>
 
+  <!-- ==================== STICKY FLOATING PAY STRIP ==================== -->
+  <div class="floating-pay-strip" id="floatingPayStrip">
+    <div class="floating-pay-inner">
+      <div class="floating-pay-meta">
+        <div class="floating-pay-price">
+          <span>₹199</span>
+          <del>₹999</del>
+        </div>
+        <div class="floating-pay-sub">18-Page Guide + Templates &bull; Instant Access</div>
+      </div>
+      <button type="button" class="floating-pay-btn" onclick="scrollToCheckout()">
+        Buy Now — ₹199 &rarr;
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== UPI / QR PAYMENT MODAL ==================== -->
   <div class="modal-overlay" id="paymentModal">
     <div class="modal-inner" style="max-width: 440px; text-align: center; padding: 28px 24px;">
@@ -1586,18 +1595,29 @@
       return Number((BASE_PRICE + cents / 100).toFixed(2));
     }
 
-    function showCover(type) {
+    let currentCover = 'front';
+    function toggleCover() {
       const img = document.getElementById('bookImg');
-      const btnF = document.getElementById('btnFront');
-      const btnB = document.getElementById('btnBack');
-      if (type === 'front') {
-        img.src = "assets/images/book-front.jpg";
-        btnF.classList.add('active');
-        btnB.classList.remove('active');
-      } else {
+      const label = document.getElementById('slideLabel');
+      if (currentCover === 'front') {
+        currentCover = 'back';
         img.src = "assets/images/book-back.jpg";
-        btnB.classList.add('active');
-        btnF.classList.remove('active');
+        if (label) label.textContent = "Back & Inside • 2 / 2";
+      } else {
+        currentCover = 'front';
+        img.src = "assets/images/book-front.jpg";
+        if (label) label.textContent = "Front Cover • 1 / 2";
+      }
+    }
+
+    function scrollToCheckout() {
+      const formBox = document.getElementById('instantBuyForm') || document.getElementById('checkout');
+      if (formBox) {
+        formBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => {
+          const nameInput = document.getElementById('custName');
+          if (nameInput) nameInput.focus();
+        }, 420);
       }
     }
 
