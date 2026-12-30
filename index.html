@@ -768,12 +768,34 @@
       font-weight: 800;
       font-size: 0.94rem;
       color: var(--gold);
-      margin-bottom: 4px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .faq-title::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-title::after {
+      content: "+";
+      color: var(--cta);
+      font-size: 1.15rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    details[open] .faq-title::after {
+      content: "−";
     }
 
     .faq-ans {
       font-size: 0.85rem;
       color: var(--gold-muted);
+      margin-top: 6px;
     }
 
     /* Footer */
@@ -817,35 +839,262 @@
     }
 
     @media (max-width: 900px) {
+      body {
+        padding-bottom: 28px;
+      }
+
+      .top-banner {
+        font-size: 0.76rem;
+        padding: 8px 12px;
+        line-height: 1.35;
+      }
+
+      .container {
+        margin-top: 12px;
+        padding: 0 14px;
+      }
+
       .product-main-card {
         grid-template-columns: 1fr;
-        padding: 16px 0 32px;
-        gap: 28px;
+        padding: 8px 0 18px;
+        gap: 18px;
+      }
+
+      .product-visual-col {
+        gap: 10px;
+      }
+
+      .book-image-wrap {
+        max-width: 210px;
+        margin: 0 auto;
+        border-radius: 12px;
+      }
+
+      .gallery-thumbs {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .thumb-btn {
+        padding: 6px 8px;
+        gap: 8px;
+      }
+
+      .thumb-img {
+        width: 34px;
+        height: 34px;
+      }
+
+      .thumb-title {
+        font-size: 0.72rem;
+      }
+
+      .thumb-sub {
+        font-size: 0.64rem;
+      }
+
+      .gallery-specs {
+        padding: 8px 6px;
+        gap: 6px;
+      }
+
+      .spec-pill {
+        padding: 2px 4px;
+      }
+
+      .spec-pill-val {
+        font-size: 0.72rem;
+      }
+
+      .spec-pill-lbl {
+        font-size: 0.62rem;
+      }
+
+      .product-info-col {
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .product-meta-row {
+        margin-bottom: 8px;
+        gap: 6px;
+      }
+
+      .deal-badge {
+        font-size: 0.68rem;
+        padding: 3px 9px;
+      }
+
+      .rating-inline {
+        font-size: 0.72rem;
+      }
+
+      .product-title {
+        font-size: 1.48rem;
+        margin-bottom: 6px;
+      }
+
+      .product-subtitle {
+        font-size: 0.88rem;
+        margin-bottom: 14px;
+        line-height: 1.45;
+      }
+
+      .price-box {
+        padding: 12px 0;
+        margin-bottom: 14px;
+      }
+
+      .price-current {
+        font-size: 2rem;
+      }
+
+      .price-cut {
+        font-size: 1rem;
+      }
+
+      .save-tag {
+        font-size: 0.72rem;
+        padding: 4px 8px;
+      }
+
+      .included-list {
+        gap: 7px;
+        margin-bottom: 16px;
+      }
+
+      .included-list li {
+        font-size: 0.82rem;
+        line-height: 1.38;
+      }
+
+      .buy-form-box {
+        padding: 14px;
+      }
+
+      .form-heading {
+        font-size: 0.88rem;
+        margin-bottom: 10px;
+      }
+
+      .form-inputs-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .form-field {
+        padding: 10px 12px;
+        font-size: 0.86rem;
+      }
+
+      .pay-btn {
+        padding: 13px;
+        font-size: 0.96rem;
+      }
+
+      .pay-trust {
+        gap: 10px;
+        font-size: 0.68rem;
+        margin-top: 9px;
       }
 
       .highlights-strip {
         grid-template-columns: 1fr 1fr;
+        gap: 12px 14px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+
+      .highlight-tile-kicker {
+        font-size: 0.65rem;
+      }
+
+      .highlight-tile-title {
+        font-size: 0.84rem;
+      }
+
+      .highlight-tile-desc {
+        font-size: 0.73rem;
+        line-height: 1.35;
+      }
+
+      .quick-why-box,
+      .content-breakdown,
+      .reviews-card-box,
+      .faq-mini-box {
+        padding: 18px 16px;
+        margin-bottom: 16px;
+      }
+
+      .section-h {
+        font-size: 1.18rem;
+        margin-bottom: 14px;
       }
 
       .versus-grid,
       .content-breakdown,
-      .review-mini-grid,
-      .form-inputs-grid {
+      .review-mini-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .versus-col {
+        padding: 14px;
+        font-size: 0.82rem;
       }
 
       .chapter-tags-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .highlights-strip {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr 1fr;
+        gap: 7px;
+        margin-top: 12px;
       }
 
-      .gallery-thumbs {
-        grid-template-columns: 1fr;
+      .chapter-tag-item {
+        padding: 8px 9px;
+        font-size: 0.73rem;
+        gap: 5px;
+      }
+
+      .chapter-tag-num {
+        font-size: 0.68rem;
+      }
+
+      .bonus-pill-list {
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .bonus-pill-card {
+        padding: 10px 11px;
+        font-size: 0.78rem;
+      }
+
+      .review-mini-item {
+        padding: 14px;
+      }
+
+      .review-body {
+        font-size: 0.79rem;
+        margin-bottom: 8px;
+      }
+
+      .faq-mini-q {
+        margin-bottom: 11px;
+        padding-bottom: 11px;
+      }
+
+      .faq-title {
+        font-size: 0.86rem;
+      }
+
+      .faq-ans {
+        font-size: 0.79rem;
+      }
+
+      .footer-mini {
+        padding: 12px 14px;
+        font-size: 0.72rem;
       }
     }
   </style>
@@ -1196,29 +1445,29 @@
       <div class="section-label">Clarity</div>
       <h2 class="section-h">Frequently Asked Questions</h2>
 
-      <div class="faq-mini-q">
-        <div class="faq-title">What exactly do I get for ₹199?</div>
+      <details class="faq-mini-q" open>
+        <summary class="faq-title">What exactly do I get for ₹199?</summary>
         <div class="faq-ans">You get the complete 18-page Beginner Guide in easy Hinglish covering all 13 chapters, the
           10-point launch checklist, profit calculator breakdown, and copy-paste templates.</div>
-      </div>
+      </details>
 
-      <div class="faq-mini-q">
-        <div class="faq-title">Do I need a US company (LLC) to accept USD payments?</div>
+      <details class="faq-mini-q">
+        <summary class="faq-title">Do I need a US company (LLC) to accept USD payments?</summary>
         <div class="faq-ans">No. Chapters 3 &amp; 4 explain how to start from India using International Razorpay, Udyam,
           GST, LUT, and IEC without spending ₹25,000–₹35,000 on a US LLC upfront.</div>
-      </div>
+      </details>
 
-      <div class="faq-mini-q">
-        <div class="faq-title">How much budget is realistically needed to start testing?</div>
+      <details class="faq-mini-q">
+        <summary class="faq-title">How much budget is realistically needed to start testing?</summary>
         <div class="faq-ans">You don't hold inventory, but you do need a realistic testing budget—typically ₹18,000 to
           ₹28,000 (~₹3,000 for Shopify/domain + ₹15,000–₹25,000 for ad testing), as broken down in Chapter 2.</div>
-      </div>
+      </details>
 
-      <div class="faq-mini-q">
-        <div class="faq-title">How do I receive the guide after paying ₹199?</div>
+      <details class="faq-mini-q">
+        <summary class="faq-title">How do I receive the guide after paying ₹199?</summary>
         <div class="faq-ans">Immediately on screen you get a direct access link, plus a backup link is sent to your
           email.</div>
-      </div>
+      </details>
     </section>
 
     <!-- Footer -->
