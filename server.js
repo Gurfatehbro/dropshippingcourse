@@ -4,13 +4,33 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
+// Load local .env file if present (never overrides existing environment variables)
+(function loadLocalEnv() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (!fs.existsSync(envPath)) return;
+    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    }
+  } catch (e) {}
+})();
+
 const PORT = process.env.PORT || 3000;
 const isVercel = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const ORDERS_FILE = isVercel ? path.join('/tmp', 'orders.json') : path.join(__dirname, 'orders.json');
 const CAPI_CONFIG_FILE = isVercel ? path.join('/tmp', 'capi_config.json') : path.join(__dirname, 'capi_config.json');
 
-const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'dropshippingadmin';
-const AURA_API_KEY = process.env.AURA_API_KEY || 'aura_live_9234c31b6b3ff3411f9c7c6e29fdb97a';
+const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || '';
+const AURA_API_KEY = process.env.AURA_API_KEY || '';
 const AURA_CHECKOUT_URL = 'https://gatewayws.vercel.app/api/v1/checkout/create';
 
 function ensurePointAmount(rawAmount, base = 199) {
@@ -30,6 +50,9 @@ function ensurePointAmount(rawAmount, base = 199) {
 
 function createAuraCheckout({ amount, customerName, note }) {
   return new Promise((resolve, reject) => {
+    if (!AURA_API_KEY) {
+      return reject(new Error('AURA_API_KEY is not configured in environment variables'));
+    }
     const payload = JSON.stringify({
       amount: Number(amount),
       customerName: customerName || 'Customer',
@@ -74,6 +97,9 @@ function createAuraCheckout({ amount, customerName, note }) {
 
 function getAuraOrderStatus(gatewayOrderId) {
   return new Promise((resolve, reject) => {
+    if (!AURA_API_KEY) {
+      return reject(new Error('AURA_API_KEY is not configured in environment variables'));
+    }
     const req = https.request({
       hostname: 'gatewayws.vercel.app',
       path: `/api/v1/checkout/${encodeURIComponent(gatewayOrderId)}`,
@@ -107,37 +133,32 @@ function getAuraOrderStatus(gatewayOrderId) {
 }
 
 function readCapiConfig() {
+  const envDefaults = {
+    pixel_id: process.env.FB_PIXEL_ID || '',
+    access_token: process.env.FB_ACCESS_TOKEN || '',
+    test_code: process.env.FB_TEST_CODE || '',
+    kv_url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '',
+    kv_token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ''
+  };
   try {
-    if (!fs.existsSync(CAPI_CONFIG_FILE)) {
+    let fileCfg = {};
+    if (fs.existsSync(CAPI_CONFIG_FILE)) {
+      fileCfg = JSON.parse(fs.readFileSync(CAPI_CONFIG_FILE, 'utf8') || '{}');
+    } else {
       const seedFile = path.join(__dirname, 'capi_config.json');
-      if (isVercel && fs.existsSync(seedFile)) {
-        try {
-          const content = fs.readFileSync(seedFile, 'utf8');
-          fs.writeFileSync(CAPI_CONFIG_FILE, content, 'utf8');
-          return JSON.parse(content);
-        } catch (e) {}
+      if (fs.existsSync(seedFile)) {
+        fileCfg = JSON.parse(fs.readFileSync(seedFile, 'utf8') || '{}');
       }
-      const defaultCfg = {
-        pixel_id: process.env.FB_PIXEL_ID || '4879107795666392',
-        access_token: process.env.FB_ACCESS_TOKEN || 'EAAdOWKUvli0BSivPSn2YSZBOEKxsr71ZCQtWhH9SQhpa6CPPjftvtHqYPLwxds1evdaIkTZBk2mLn1vsYQXZBKpVZAiVvIO2NpIKDIxEEtAi28GfrZAd9fYAHFuscrWFI7nAW0oZA6xoqMmUUQP7vZCBPFUNvWaE2YRwLqkB1t1XdPsa9bmcjDrdxHGsZA9eZB2wZDZD',
-        test_code: process.env.FB_TEST_CODE || 'TEST69070',
-        kv_url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '',
-        kv_token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ''
-      };
-      try {
-        fs.writeFileSync(CAPI_CONFIG_FILE, JSON.stringify(defaultCfg, null, 2), 'utf8');
-      } catch (e) {}
-      return defaultCfg;
     }
-    return JSON.parse(fs.readFileSync(CAPI_CONFIG_FILE, 'utf8') || '{}');
-  } catch (e) {
     return {
-      pixel_id: '4879107795666392',
-      access_token: 'EAAdOWKUvli0BSivPSn2YSZBOEKxsr71ZCQtWhH9SQhpa6CPPjftvtHqYPLwxds1evdaIkTZBk2mLn1vsYQXZBKpVZAiVvIO2NpIKDIxEEtAi28GfrZAd9fYAHFuscrWFI7nAW0oZA6xoqMmUUQP7vZCBPFUNvWaE2YRwLqkB1t1XdPsa9bmcjDrdxHGsZA9eZB2wZDZD',
-      test_code: 'TEST69070',
-      kv_url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '',
-      kv_token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ''
+      pixel_id: envDefaults.pixel_id || fileCfg.pixel_id || '',
+      access_token: envDefaults.access_token || fileCfg.access_token || '',
+      test_code: envDefaults.test_code || fileCfg.test_code || '',
+      kv_url: envDefaults.kv_url || fileCfg.kv_url || '',
+      kv_token: envDefaults.kv_token || fileCfg.kv_token || ''
     };
+  } catch (e) {
+    return envDefaults;
   }
 }
 
@@ -410,6 +431,7 @@ function getSanitizedPath(req) {
 }
 
 function isAuthorized(req) {
+  if (!ADMIN_PASSCODE) return false;
   const authHeader = req.headers['x-admin-passcode'] || '';
   const searchParams = new URL(req.url, 'http://localhost').searchParams;
   const queryPass = searchParams.get('passcode') || '';

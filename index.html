@@ -1507,7 +1507,13 @@
           })
         });
 
-        const data = await res.json();
+        const rawText = await res.text();
+        let data = {};
+        try {
+          data = rawText ? JSON.parse(rawText) : {};
+        } catch (parseErr) {
+          throw new Error(rawText ? rawText.slice(0, 120) : `HTTP ${res.status}`);
+        }
         if (!res.ok || !data.success || !data.gatewayOrderId) {
           throw new Error(data.error || 'Could not create payment checkout');
         }
