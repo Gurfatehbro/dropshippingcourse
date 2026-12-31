@@ -36,6 +36,9 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap"
     rel="stylesheet">
 
+  <!-- Razorpay SDK -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
   <style>
     :root {
       --bg-void: #141518;
@@ -232,8 +235,13 @@
       outline-offset: 2px;
     }
 
-    .card-arrow-prev { left: 12px; }
-    .card-arrow-next { right: 12px; }
+    .card-arrow-prev {
+      left: 12px;
+    }
+
+    .card-arrow-next {
+      right: 12px;
+    }
 
     .card-slide-pill {
       position: absolute;
@@ -1142,13 +1150,20 @@
             <span>Instant</span>
             <span>Access</span>
           </div>
-          <button type="button" class="card-arrow-btn card-arrow-prev" onclick="toggleCover()" aria-label="Previous cover">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          <button type="button" class="card-arrow-btn card-arrow-prev" onclick="toggleCover()"
+            aria-label="Previous cover">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
           </button>
           <img src="assets/images/book-front.jpg" alt="International Dropshipping From India 18-Page Guide Cover"
             class="book-main-img" id="bookImg">
           <button type="button" class="card-arrow-btn card-arrow-next" onclick="toggleCover()" aria-label="Next cover">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
           </button>
           <div class="card-slide-pill" id="slideLabel">Front Cover &bull; 1 / 2</div>
         </div>
@@ -1166,7 +1181,8 @@
 
         <h1 class="product-title">How to Start International Dropshipping From India</h1>
         <p class="product-subtitle">
-          Sell to USA, UK, Canada &amp; Australia from India, accept prepaid USD via International Razorpay, and ship without packing boxes.
+          Sell to USA, UK, Canada &amp; Australia from India, accept prepaid USD via International Razorpay, and ship
+          without packing boxes.
         </p>
 
         <!-- Price Anchor -->
@@ -1486,54 +1502,6 @@
     </div>
   </div>
 
-  <!-- ==================== UPI / QR PAYMENT MODAL ==================== -->
-  <div class="modal-overlay" id="paymentModal">
-    <div class="modal-inner" style="max-width: 440px; text-align: center; padding: 28px 24px;">
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-        <span style="font-size: 0.72rem; font-weight: 800; color: var(--cta); background: var(--cta-soft); border: 1px solid var(--cta-border); padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em;">
-          Scan &amp; Pay UPI
-        </span>
-        <span id="payOrderBadge" style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--gold-muted);"></span>
-      </div>
-
-      <div style="font-size: 2rem; font-weight: 900; color: var(--cta); line-height: 1.1; margin-bottom: 4px;" id="payModalAmount">₹199.00</div>
-      <div style="font-size: 0.82rem; color: var(--gold-muted); margin-bottom: 12px;">Scan QR with GPay, PhonePe, Paytm or any UPI app</div>
-
-      <div style="background: var(--cta-soft); border: 1px solid var(--cta-border); border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; font-weight: 600; color: var(--cta); margin-bottom: 14px;">
-        It can take 2–3 minutes to verify your payment — please be patient and do not close this window.
-      </div>
-
-      <div style="background: #ffffff; padding: 12px; border-radius: 14px; display: inline-block; margin-bottom: 16px; border: 2px solid var(--border-strong);">
-        <img id="payQrImg" src="" alt="UPI Payment QR Code" style="width: 210px; height: 210px; display: block;">
-      </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px;">
-        <a id="payUpiDeepLink" href="#"
-          style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px 16px; background: var(--bg-void); color: var(--gold); border: 1px solid var(--border-strong); border-radius: 8px; font-weight: 700; font-size: 0.9rem; text-decoration: none;">
-          Open UPI App Directly &rarr;
-        </a>
-        <button type="button" id="verifyPayBtn" onclick="verifyCurrentPayment(true)"
-          style="width: 100%; padding: 14px 18px; background: var(--cta); color: var(--bg-void); border: none; border-radius: 8px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
-          Done — Verify Payment &amp; Unlock Guide &rarr;
-        </button>
-      </div>
-
-      <div id="payStatusMsg" style="font-size: 0.8rem; color: var(--gold-muted); min-height: 20px; margin-bottom: 12px;">
-        Waiting for payment confirmation… It can take 2–3 minutes, please be patient.
-      </div>
-
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px; font-size: 0.78rem;">
-        <a id="payExternalLink" href="#" target="_blank" rel="noopener noreferrer" style="color: var(--gold-muted); text-decoration: underline;">
-          Open Gateway Page ↗
-        </a>
-        <button type="button" onclick="closePaymentModal()"
-          style="background: none; border: none; color: var(--gold-subtle); font-weight: 700; cursor: pointer; font-size: 0.78rem;">
-          Cancel
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== CONFIRMATION MODAL ==================== -->
   <div class="modal-overlay" id="successModal">
     <div class="modal-inner" style="max-width: 480px; text-align: center; padding: 32px 28px;">
@@ -1561,7 +1529,8 @@
           Your 18-Page PDF Guide Is Ready:
         </div>
 
-        <a id="productOpenLink" href="assets/International-Dropshipping-Beginner-Guide.pdf" download="International-Dropshipping-Beginner-Guide.pdf" target="_blank" rel="noopener noreferrer"
+        <a id="productOpenLink" href="assets/International-Dropshipping-Beginner-Guide.pdf"
+          download="International-Dropshipping-Beginner-Guide.pdf" target="_blank" rel="noopener noreferrer"
           style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 15px 20px; background: var(--cta); color: var(--bg-void); text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 1.05rem; box-shadow: 0 6px 20px rgba(61, 217, 92, 0.24); transition: transform 0.2s ease, box-shadow 0.2s ease;"
           onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 8px 24px rgba(61, 217, 92, 0.34)';"
           onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(61, 217, 92, 0.24)';">
@@ -1586,14 +1555,6 @@
 
   <script>
     const BASE_PRICE = 199;
-    let activeCheckout = null;
-    let verifyPollTimer = null;
-
-    // Always generate a fresh decimal/point amount (.01 to .99) like 199.20, 199.23, 199.56
-    function getPointAmount() {
-      const cents = Math.floor(Math.random() * 99) + 1;
-      return Number((BASE_PRICE + cents / 100).toFixed(2));
-    }
 
     let currentCover = 'front';
     function toggleCover() {
@@ -1621,108 +1582,14 @@
       }
     }
 
-    function closePaymentModal() {
-      if (verifyPollTimer) {
-        clearInterval(verifyPollTimer);
-        verifyPollTimer = null;
-      }
-      document.getElementById('paymentModal').classList.remove('open');
+    function finishOrder(name, payId, amountInr) {
       const btn = document.getElementById('payButton');
       btn.disabled = false;
       btn.textContent = "Pay ₹199 & Download Playbook →";
-    }
-
-    function completeVerifiedOrder(checkoutInfo, verifiedAmount) {
-      if (verifyPollTimer) {
-        clearInterval(verifyPollTimer);
-        verifyPollTimer = null;
-      }
-      document.getElementById('paymentModal').classList.remove('open');
-
-      const btn = document.getElementById('payButton');
-      btn.disabled = false;
-      btn.textContent = "Pay ₹199 & Download Playbook →";
-
-      const amt = Number(verifiedAmount || (checkoutInfo && checkoutInfo.amount) || BASE_PRICE);
-      const payId = (checkoutInfo && checkoutInfo.gatewayOrderId) || 'VERIFIED';
-      const custName = (checkoutInfo && checkoutInfo.name) || 'Friend';
-      const purchaseEventId = 'ev_pur_' + payId;
-
-      try {
-        if (typeof window.fbq === 'function') {
-          window.fbq('track', 'Purchase', {
-            value: amt,
-            currency: 'INR',
-            content_name: 'International Dropshipping 18-Page Beginner Guide (13 Chapters + Templates)',
-            content_type: 'product',
-            num_items: 1
-          }, { eventID: purchaseEventId });
-        }
-      } catch (fbErr) {
-        console.warn('Meta Pixel Purchase error:', fbErr.message);
-      }
-
-      try {
-        const cacheKey = 'dropship_admin_orders_cache';
-        const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
-        const matched = cached.find(o =>
-          (checkoutInfo && checkoutInfo.orderId && o.id === checkoutInfo.orderId) ||
-          (checkoutInfo && checkoutInfo.gatewayOrderId && (o.order_id === checkoutInfo.gatewayOrderId || o.payment_id === checkoutInfo.gatewayOrderId))
-        );
-        if (matched) {
-          matched.status = 'PAID';
-          matched.payment_id = payId;
-          matched.amount = amt;
-        }
-        localStorage.setItem(cacheKey, JSON.stringify(cached));
-      } catch (cErr) { }
-
       document.getElementById('orderMsg').innerHTML = `
-        Thank you <strong>${custName}</strong>! Your payment <code>${payId}</code> of <strong style="color: var(--cta);">₹${amt.toFixed(2)}</strong> is verified. Click <strong>"Download PDF Guide"</strong> below to get your 18-page guide.
+        Thank you <strong>${name}</strong>! Your payment <code>${payId}</code> of <strong style="color: var(--cta);">₹${Number(amountInr || BASE_PRICE)}</strong> is verified. Click <strong>"Download PDF Guide"</strong> below to get your 18-page guide.
       `;
       document.getElementById('successModal').classList.add('open');
-    }
-
-    async function verifyCurrentPayment(isManual = false) {
-      if (!activeCheckout || !activeCheckout.gatewayOrderId) return;
-      const statusEl = document.getElementById('payStatusMsg');
-      const verifyBtn = document.getElementById('verifyPayBtn');
-
-      if (isManual) {
-        verifyBtn.disabled = true;
-        verifyBtn.textContent = "Verifying Payment...";
-        statusEl.textContent = "Checking payment status with gateway…";
-      }
-
-      try {
-        const res = await fetch('/api/order/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            gatewayOrderId: activeCheckout.gatewayOrderId,
-            orderId: activeCheckout.orderId,
-            eventId: 'ev_pur_' + activeCheckout.gatewayOrderId,
-            test_code: activeCheckout.testCode || ''
-          })
-        });
-        const data = await res.json();
-        if (data.success && data.verified) {
-          completeVerifiedOrder(activeCheckout, data.amount);
-          return;
-        }
-        if (isManual) {
-          statusEl.textContent = `Status: ${data.status || 'PENDING'} — complete UPI payment, then click Done again.`;
-        }
-      } catch (err) {
-        if (isManual) {
-          statusEl.textContent = "Could not verify right now. Please try again in a moment.";
-        }
-      } finally {
-        if (isManual) {
-          verifyBtn.disabled = false;
-          verifyBtn.textContent = "Done — Verify Payment & Unlock Guide →";
-        }
-      }
     }
 
     async function processPayment(e) {
@@ -1737,9 +1604,8 @@
         return;
       }
 
-      const pointAmount = getPointAmount();
       btn.disabled = true;
-      btn.textContent = `Creating ₹${pointAmount.toFixed(2)} Checkout...`;
+      btn.textContent = "Opening Razorpay Checkout...";
 
       const checkoutEventId = 'ev_init_' + Date.now() + '_' + Math.random().toString(36).substr(2, 7);
       window.lastCheckoutEventId = checkoutEventId;
@@ -1747,7 +1613,7 @@
       try {
         if (typeof window.fbq === 'function') {
           window.fbq('track', 'InitiateCheckout', {
-            value: pointAmount,
+            value: BASE_PRICE,
             currency: 'INR',
             content_name: 'International Dropshipping 18-Page Beginner Guide (13 Chapters + Templates)',
             content_type: 'product',
@@ -1769,8 +1635,7 @@
             name,
             email,
             phone,
-            amount: pointAmount,
-            note: 'International Dropshipping 18-Page Guide',
+            amount: BASE_PRICE,
             eventId: checkoutEventId,
             test_code: urlTestCode
           })
@@ -1783,8 +1648,9 @@
         } catch (parseErr) {
           throw new Error(rawText ? rawText.slice(0, 120) : `HTTP ${res.status}`);
         }
-        if (!res.ok || !data.success || !data.gatewayOrderId) {
-          throw new Error(data.error || 'Could not create payment checkout');
+
+        if (!res.ok || !data.success || !data.razorpayOrderId || !data.keyId) {
+          throw new Error(data.error || 'Could not create Razorpay order');
         }
 
         try {
@@ -1792,40 +1658,124 @@
           const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
           cached.unshift({
             id: data.orderId || `ord_${Date.now()}`,
-            order_id: data.gatewayOrderId,
-            name: name,
-            email: email,
-            phone: phone,
-            amount: Number(data.amount || pointAmount),
+            order_id: data.razorpayOrderId,
+            name,
+            email,
+            phone,
+            amount: BASE_PRICE,
             status: 'ABANDONED',
             contacted: false,
-            payment_id: data.gatewayOrderId,
+            payment_id: null,
             date: new Date().toISOString()
           });
           localStorage.setItem(cacheKey, JSON.stringify(cached));
         } catch (cacheErr) { }
 
-        activeCheckout = {
-          orderId: data.orderId,
-          gatewayOrderId: data.gatewayOrderId,
-          amount: Number(data.amount || pointAmount),
-          name,
-          email,
-          phone,
-          testCode: urlTestCode
+        const launchCheckout = () => {
+          const options = {
+            key: data.keyId,
+            amount: data.amount,
+            currency: data.currency || 'INR',
+            name: 'Dropship India',
+            description: 'International Dropshipping 18-Page Beginner Guide',
+            image: 'assets/images/book-front.jpg',
+            order_id: data.razorpayOrderId,
+            prefill: {
+              name,
+              email,
+              contact: phone
+            },
+            theme: {
+              color: '#141518'
+            },
+            handler: async function (response) {
+              btn.textContent = "Verifying Payment...";
+              const purchaseEventId = 'ev_pur_' + (response.razorpay_payment_id || Date.now());
+
+              try {
+                const verifyRes = await fetch('/api/order/verify', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    orderId: data.orderId,
+                    name,
+                    email,
+                    phone,
+                    amount: BASE_PRICE,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_signature: response.razorpay_signature,
+                    eventId: purchaseEventId,
+                    test_code: urlTestCode
+                  })
+                });
+                const verifyData = await verifyRes.json();
+                if (!verifyRes.ok || !verifyData.verified) {
+                  throw new Error(verifyData.error || 'Payment verification failed');
+                }
+
+                try {
+                  if (typeof window.fbq === 'function') {
+                    window.fbq('track', 'Purchase', {
+                      value: BASE_PRICE,
+                      currency: 'INR',
+                      content_name: 'International Dropshipping 18-Page Beginner Guide (13 Chapters + Templates)',
+                      content_type: 'product',
+                      num_items: 1
+                    }, { eventID: purchaseEventId });
+                  }
+                } catch (fbErr) {
+                  console.warn('Meta Pixel Purchase error:', fbErr.message);
+                }
+
+                try {
+                  const cacheKey = 'dropship_admin_orders_cache';
+                  const cached = JSON.parse(localStorage.getItem(cacheKey) || '[]');
+                  const matched = cached.find(o => o.id === data.orderId || o.order_id === data.razorpayOrderId);
+                  if (matched) {
+                    matched.status = 'PAID';
+                    matched.payment_id = response.razorpay_payment_id;
+                  }
+                  localStorage.setItem(cacheKey, JSON.stringify(cached));
+                } catch (cErr) { }
+
+                finishOrder(name, response.razorpay_payment_id, BASE_PRICE);
+              } catch (vErr) {
+                alert('Payment verification error: ' + vErr.message);
+                btn.disabled = false;
+                btn.textContent = "Pay ₹199 & Download Playbook →";
+              }
+            },
+            modal: {
+              ondismiss: function () {
+                btn.disabled = false;
+                btn.textContent = "Pay ₹199 & Download Playbook →";
+              }
+            }
+          };
+
+          const rzp = new window.Razorpay(options);
+          rzp.on('payment.failed', function (failedRes) {
+            alert('Payment was not completed: ' + (failedRes.error && failedRes.error.description ? failedRes.error.description : 'Cancelled'));
+            btn.disabled = false;
+            btn.textContent = "Pay ₹199 & Download Playbook →";
+          });
+          rzp.open();
         };
 
-        // Show QR + UPI + Verify Modal right on the website
-        document.getElementById('payOrderBadge').textContent = data.gatewayOrderId;
-        document.getElementById('payModalAmount').textContent = `₹${Number(data.amount || pointAmount).toFixed(2)}`;
-        document.getElementById('payQrImg').src = data.dynamicQrDataUrl || '';
-        document.getElementById('payUpiDeepLink').href = data.dynamicUpiUrl || data.checkoutUrl;
-        document.getElementById('payExternalLink').href = data.checkoutUrl || '#';
-        document.getElementById('payStatusMsg').textContent = 'Waiting for payment confirmation… It can take 2–3 minutes, please be patient.';
-        document.getElementById('paymentModal').classList.add('open');
-
-        if (verifyPollTimer) clearInterval(verifyPollTimer);
-        verifyPollTimer = setInterval(() => verifyCurrentPayment(false), 3000);
+        if (typeof window.Razorpay === 'undefined') {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.onload = launchCheckout;
+          script.onerror = () => {
+            alert('Could not load Razorpay SDK. Please check your internet connection.');
+            btn.disabled = false;
+            btn.textContent = "Pay ₹199 & Download Playbook →";
+          };
+          document.body.appendChild(script);
+        } else {
+          launchCheckout();
+        }
       } catch (err) {
         console.error('Checkout error:', err);
         alert("Payment gateway error: " + err.message);
@@ -1833,16 +1783,6 @@
         btn.textContent = "Pay ₹199 & Download Playbook →";
       }
     }
-
-    // Auto-verify if returning via ?gatewayOrderId=PAY-... or ?order_id=PAY-...
-    (function checkReturnParams() {
-      const params = new URLSearchParams(window.location.search);
-      const gwId = params.get('gatewayOrderId') || params.get('order_id') || params.get('orderId');
-      if (gwId && gwId.startsWith('PAY-')) {
-        activeCheckout = { gatewayOrderId: gwId, amount: BASE_PRICE, name: 'Customer' };
-        verifyCurrentPayment(true);
-      }
-    })();
   </script>
 
 </body>
