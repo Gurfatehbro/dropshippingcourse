@@ -311,7 +311,7 @@ async function readOrders() {
   if (SUPABASE_URL && SUPABASE_KEY) {
     try {
       const rows = await supabaseFetch('orders?select=*&order=date.desc');
-      if (Array.isArray(rows) && rows.length > 0) {
+      if (Array.isArray(rows)) {
         return rows;
       }
     } catch (e) {
@@ -364,7 +364,7 @@ async function readOrders() {
   }
 }
 
-async function saveOrders(orders) {
+async function saveOrders(orders, options = {}) {
   // 1. Save locally to file
   try {
     fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), 'utf8');
@@ -372,8 +372,8 @@ async function saveOrders(orders) {
     console.error('Error saving orders locally:', e.message);
   }
 
-  // 2. Sync to Supabase if configured
-  if (SUPABASE_URL && SUPABASE_KEY && Array.isArray(orders) && orders.length > 0) {
+  // 2. Sync to Supabase if configured (unless caller performed an atomic row operation)
+  if (!options.skipSupabase && SUPABASE_URL && SUPABASE_KEY && Array.isArray(orders) && orders.length > 0) {
     try {
       await supabaseFetch('orders', {
         method: 'POST',
@@ -754,7 +754,10 @@ async function handleRequest(req, res) {
     const todayPaid = todayOrders.filter(o => o.status === 'PAID');
     const todayRevenue = todayPaid.reduce((sum, o) => sum + (Number(o.amount) || 199), 0);
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store, no-cache, must-revalidate'
+    });
     res.end(JSON.stringify({
       success: true,
       stats: {
@@ -801,9 +804,21 @@ async function handleRequest(req, res) {
     if (data.payment_id) target.payment_id = data.payment_id;
     target.updated_at = new Date().toISOString();
 
-    await saveOrders(orders);
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      try {
+        await supabaseFetch(`orders?id=eq.${encodeURIComponent(data.id)}`, {
+          method: 'PATCH',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify(mapOrderForSupabase(target))
+        });
+      } catch (e) {
+        console.warn('Supabase update note:', e.message);
+      }
+    }
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    await saveOrders(orders, { skipSupabase: true });
+
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ success: true, order: target }));
     return;
   }
@@ -834,9 +849,20 @@ async function handleRequest(req, res) {
     };
 
     orders.unshift(manualOrder);
-    await saveOrders(orders);
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      try {
+        await supabaseFetch('orders', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([mapOrderForSupabase(manualOrder)])
+        });
+      } catch (e) {
+        console.warn('Supabase create note:', e.message);
+      }
+    }
+    await saveOrders(orders, { skipSupabase: true });
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ success: true, order: manualOrder }));
     return;
   }
@@ -857,17 +883,24 @@ async function handleRequest(req, res) {
       return;
     }
 
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      try {
+        const enc = encodeURIComponent(targetId);
+        await supabaseFetch(`orders?or=(id.eq.${enc},order_id.eq.${enc})`, {
+          method: 'DELETE',
+          headers: { 'Prefer': 'return=representation' }
+        });
+      } catch (e) {
+        console.error('Supabase delete error:', e.message);
+        res.writeHead(500, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ success: false, error: 'Database delete failed: ' + e.message }));
+        return;
+      }
+    }
+
     let orders = await readOrders();
     const initialLen = orders.length;
     orders = orders.filter(o => String(o.id) !== targetId && String(o.order_id || '') !== targetId);
-
-    if (SUPABASE_URL && SUPABASE_KEY) {
-      try {
-        await supabaseFetch(`orders?id=eq.${encodeURIComponent(targetId)}`, { method: 'DELETE' });
-      } catch (e) {
-        console.warn('Supabase delete note:', e.message);
-      }
-    }
 
     if (orders.length === initialLen && !(SUPABASE_URL && SUPABASE_KEY)) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
@@ -875,8 +908,8 @@ async function handleRequest(req, res) {
       return;
     }
 
-    await saveOrders(orders);
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    await saveOrders(orders, { skipSupabase: true });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({ success: true, message: 'Order deleted' }));
     return;
   }

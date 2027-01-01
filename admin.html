@@ -703,15 +703,20 @@
       } catch (e) {}
     }
 
+    const pendingDeletes = new Set();
+
     async function loadOrders() {
       if (!passcode) return false;
       try {
-        const res = await fetch('/api/admin/orders', { headers: { 'X-Admin-Passcode': passcode } });
+        const res = await fetch('/api/admin/orders', {
+          headers: { 'X-Admin-Passcode': passcode },
+          cache: 'no-store'
+        });
         if (res.status === 401) return false;
         const data = await res.json();
         if (!data.success) return false;
 
-        allOrders = Array.isArray(data.orders) ? data.orders : [];
+        allOrders = (Array.isArray(data.orders) ? data.orders : []).filter(o => !pendingDeletes.has(String(o.id)));
         const s = data.stats || {};
         document.getElementById('kpiRevenue').textContent = `₹${Math.round(s.totalRevenue || 0).toLocaleString('en-IN')}`;
         document.getElementById('kpiTodayRev').textContent = `Today: ₹${Math.round(s.todayRevenue || 0).toLocaleString('en-IN')}`;
@@ -865,9 +870,13 @@
     }
 
     async function deleteLead(id) {
+      const key = String(id);
+      if (pendingDeletes.has(key)) return;
+      pendingDeletes.add(key);
+
       // Optimistic 1-tap remove for instant CRM response
       const prev = allOrders.slice();
-      allOrders = allOrders.filter(o => String(o.id) !== String(id));
+      allOrders = allOrders.filter(o => String(o.id) !== key);
       renderOrders();
 
       try {
@@ -880,11 +889,15 @@
         if (!res.ok || !data.success) {
           throw new Error(data.error || 'Delete failed');
         }
-        await loadOrders();
       } catch (err) {
         allOrders = prev;
         renderOrders();
         alert('Could not delete lead: ' + err.message);
+      } finally {
+        pendingDeletes.delete(key);
+        if (pendingDeletes.size === 0) {
+          await loadOrders();
+        }
       }
     }
 
