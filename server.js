@@ -840,22 +840,29 @@ async function handleRequest(req, res) {
     }
 
     const data = await parseBody(req);
-    let orders = await readOrders();
-    const initialLen = orders.length;
-    orders = orders.filter(o => o.id !== data.id);
-
-    if (orders.length === initialLen) {
-      res.writeHead(404, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+    const targetId = String(data.id || '').trim();
+    if (!targetId) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Missing order id' }));
       return;
     }
 
-    if (SUPABASE_URL && SUPABASE_KEY && data.id) {
+    let orders = await readOrders();
+    const initialLen = orders.length;
+    orders = orders.filter(o => String(o.id) !== targetId && String(o.order_id || '') !== targetId);
+
+    if (SUPABASE_URL && SUPABASE_KEY) {
       try {
-        await supabaseFetch(`orders?id=eq.${encodeURIComponent(data.id)}`, { method: 'DELETE' });
+        await supabaseFetch(`orders?id=eq.${encodeURIComponent(targetId)}`, { method: 'DELETE' });
       } catch (e) {
         console.warn('Supabase delete note:', e.message);
       }
+    }
+
+    if (orders.length === initialLen && !(SUPABASE_URL && SUPABASE_KEY)) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Order not found' }));
+      return;
     }
 
     await saveOrders(orders);

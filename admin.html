@@ -865,13 +865,27 @@
     }
 
     async function deleteLead(id) {
-      if (!confirm('Delete this lead/order?')) return;
-      await fetch('/api/admin/orders/delete', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ id })
-      });
-      await loadOrders();
+      // Optimistic 1-tap remove for instant CRM response
+      const prev = allOrders.slice();
+      allOrders = allOrders.filter(o => String(o.id) !== String(id));
+      renderOrders();
+
+      try {
+        const res = await fetch('/api/admin/orders/delete', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ id })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Delete failed');
+        }
+        await loadOrders();
+      } catch (err) {
+        allOrders = prev;
+        renderOrders();
+        alert('Could not delete lead: ' + err.message);
+      }
     }
 
     async function createManualLead(e) {
