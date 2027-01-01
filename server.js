@@ -32,6 +32,51 @@ const CAPI_CONFIG_FILE = isVercel ? path.join('/tmp', 'capi_config.json') : path
 const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || '';
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || '';
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || '';
+const SUPABASE_URL = (process.env.SUPABASE_URL || '').trim().replace(/\/$/, '');
+const SUPABASE_KEY = (process.env.SUPABASE_KEY || '').trim();
+
+async function supabaseFetch(endpoint, options = {}) {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  const url = `${SUPABASE_URL}/rest/v1/${endpoint}`;
+  const headers = Object.assign({
+    'apikey': SUPABASE_KEY,
+    'Authorization': `Bearer ${SUPABASE_KEY}`,
+    'Content-Type': 'application/json'
+  }, options.headers || {});
+
+  const res = await fetch(url, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body,
+    signal: AbortSignal.timeout(4000)
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Supabase HTTP ${res.status}: ${errText.slice(0, 120)}`);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function mapOrderForSupabase(o) {
+  return {
+    id: String(o.id),
+    order_id: o.order_id || null,
+    razorpay_order_id: o.razorpay_order_id || null,
+    name: o.name || 'Guest',
+    email: o.email || '',
+    phone: o.phone || '',
+    amount: Number(o.amount) || 199,
+    status: o.status || 'ABANDONED',
+    contacted: Boolean(o.contacted),
+    notes: o.notes || '',
+    payment_id: o.payment_id || null,
+    date: o.date || new Date().toISOString(),
+    paid_at: o.paid_at || null,
+    updated_at: new Date().toISOString()
+  };
+}
 
 function createRazorpayOrder({ amountPaise, receipt, notes }) {
   return new Promise((resolve, reject) => {
@@ -262,9 +307,21 @@ const MIME_TYPES = {
 };
 
 async function readOrders() {
+  // 1. Try reading from Supabase if configured
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    try {
+      const rows = await supabaseFetch('orders?select=*&order=date.desc');
+      if (Array.isArray(rows) && rows.length > 0) {
+        return rows;
+      }
+    } catch (e) {
+      console.warn('Supabase read note:', e.message);
+    }
+  }
+
   const { url: kvUrl, token: kvToken } = getKvCredentials();
 
-  // 1. Try reading from Upstash Redis / Vercel KV if configured
+  // 2. Try reading from Upstash Redis / Vercel KV if configured
   if (kvUrl && kvToken) {
     try {
       const getRes = await fetch(`${kvUrl}/get/dropship_orders`, {
@@ -315,7 +372,20 @@ async function saveOrders(orders) {
     console.error('Error saving orders locally:', e.message);
   }
 
-  // 2. Sync to Upstash Redis / Vercel KV if configured
+  // 2. Sync to Supabase if configured
+  if (SUPABASE_URL && SUPABASE_KEY && Array.isArray(orders) && orders.length > 0) {
+    try {
+      await supabaseFetch('orders', {
+        method: 'POST',
+        headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(orders.map(mapOrderForSupabase))
+      });
+    } catch (e) {
+      console.warn('Supabase save note:', e.message);
+    }
+  }
+
+  // 3. Sync to Upstash Redis / Vercel KV if configured
   const { url: kvUrl, token: kvToken } = getKvCredentials();
   if (kvUrl && kvToken) {
     try {
@@ -412,6 +482,7 @@ async function handleRequest(req, res) {
       status: 'healthy',
       environment: isVercel ? 'Vercel Serverless' : 'Local Node.js',
       detectedHost: req.headers.host || 'unknown',
+      hasSupabase: Boolean(SUPABASE_URL && SUPABASE_KEY),
       hasCloudKv: Boolean(kvUrl),
       orderCount: orders.length,
       timestamp: new Date().toISOString()
@@ -713,10 +784,12 @@ async function handleRequest(req, res) {
 
     if (data.status) target.status = data.status;
     if (typeof data.contacted === 'boolean') target.contacted = data.contacted;
+    if (typeof data.notes === 'string') target.notes = data.notes;
     if (data.name) target.name = data.name;
     if (data.phone) target.phone = data.phone;
     if (data.email) target.email = data.email;
     if (data.payment_id) target.payment_id = data.payment_id;
+    target.updated_at = new Date().toISOString();
 
     await saveOrders(orders);
 
@@ -742,9 +815,10 @@ async function handleRequest(req, res) {
       name: (data.name || 'Manual Customer').trim(),
       email: (data.email || '').trim(),
       phone: (data.phone || '').trim(),
-      amount: Number(data.amount) || 119,
+      amount: Number(data.amount) || 199,
       status: data.status || 'PAID',
       contacted: Boolean(data.contacted),
+      notes: (data.notes || '').trim(),
       payment_id: data.payment_id || `manual_pay_${Date.now()}`,
       date: new Date().toISOString()
     };
@@ -774,6 +848,14 @@ async function handleRequest(req, res) {
       res.writeHead(404, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: 'Order not found' }));
       return;
+    }
+
+    if (SUPABASE_URL && SUPABASE_KEY && data.id) {
+      try {
+        await supabaseFetch(`orders?id=eq.${encodeURIComponent(data.id)}`, { method: 'DELETE' });
+      } catch (e) {
+        console.warn('Supabase delete note:', e.message);
+      }
     }
 
     await saveOrders(orders);

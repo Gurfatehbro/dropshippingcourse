@@ -3,1906 +3,941 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dropship India | Advanced Executive Command Center</title>
-  
+  <title>Dropship India — CRM &amp; Orders Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-elevated: #1a2234;
-      --surface-border: #222f46;
-      --surface-border-subtle: rgba(255, 255, 255, 0.07);
-      
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --text-light: #64748b;
-      
-      --brand-blue: #3b82f6;
-      --brand-blue-hover: #2563eb;
-      --brand-indigo: #6366f1;
-      
-      --success: #10b981;
-      --success-soft: rgba(16, 185, 129, 0.12);
-      --success-border: rgba(16, 185, 129, 0.3);
-      
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.12);
-      --danger-border: rgba(244, 63, 94, 0.3);
-      
-      --warning: #f59e0b;
-      --warning-soft: rgba(245, 158, 11, 0.12);
-      --warning-border: rgba(245, 158, 11, 0.3);
-      
-      --purple: #a855f7;
-      --purple-soft: rgba(168, 85, 247, 0.12);
-      
-      --font: 'Plus Jakarta Sans', sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --bg: #141518;
+      --surface: #1b1d22;
+      --surface-2: #23262d;
+      --gold: #F2D7A4;
+      --gold-muted: rgba(242, 215, 164, 0.78);
+      --gold-subtle: rgba(242, 215, 164, 0.56);
+      --cta: #3DD95C;
+      --cta-soft: rgba(61, 217, 92, 0.14);
+      --cta-border: rgba(61, 217, 92, 0.42);
+      --warn: #F59E0B;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --border: rgba(242, 215, 164, 0.18);
+      --border-strong: rgba(242, 215, 164, 0.36);
+      --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: var(--cta); color: var(--bg); }
+
     body {
       font-family: var(--font);
-      background-color: var(--bg);
-      color: var(--text-main);
+      background: var(--bg);
+      color: var(--gold);
       line-height: 1.5;
-      padding: 24px 20px 60px;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
       min-height: 100vh;
+      padding-bottom: 48px;
     }
 
-    .admin-container {
-      max-width: 1320px;
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top CRM Header */
+    .crm-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(20, 21, 24, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .crm-header-inner {
+      max-width: 1200px;
       margin: 0 auto;
-    }
-
-    /* Top Utility Header */
-    .top-bar {
+      padding: 12px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding: 16px 20px;
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
     }
 
-    .brand-section {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand-logo {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #2563eb, #7c3aed);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.25);
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.9); }
-    }
-
-    .top-actions {
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cta);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: -0.01em;
+    }
+
+    .db-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--gold-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .btn {
-      padding: 8px 16px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border-radius: 8px;
-      cursor: pointer;
-      border: none;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      transition: all 0.2s ease;
-      text-decoration: none;
-      user-select: none;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--gold);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
     }
+
+    .btn:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:focus-visible { outline: 2px solid var(--cta); outline-offset: 2px; }
 
     .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
-    }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #1d4ed8, #1e40af);
-      transform: translateY(-1px);
-    }
-
-    .btn-emerald {
-      background: #059669;
-      color: #fff;
-    }
-    .btn-emerald:hover { background: #047857; }
-
-    .btn-secondary {
-      background: var(--surface-elevated);
-      color: var(--text-main);
-      border: 1px solid var(--surface-border);
-    }
-    .btn-secondary:hover {
-      background: #232f48;
-      border-color: #334155;
-    }
-
-    .btn-danger-outline {
-      background: transparent;
-      color: #f87171;
-      border: 1px solid rgba(248, 113, 113, 0.3);
-    }
-    .btn-danger-outline:hover {
-      background: rgba(248, 113, 113, 0.1);
-      border-color: #f87171;
-    }
-
-    /* Live Domain Info Bar */
-    .domain-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(30, 41, 59, 0.5);
-      border: 1px dashed var(--surface-border);
-      border-radius: 10px;
-      padding: 10px 16px;
-      margin-bottom: 24px;
-      font-size: 0.8rem;
-    }
-
-    .domain-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--text-muted);
-    }
-
-    .domain-tag {
-      font-family: var(--font-mono);
-      color: #60a5fa;
-      font-weight: 700;
-      background: #0f172a;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--surface-border);
-    }
-
-    /* Executive KPI Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 14px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      padding: 18px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s, border-color 0.2s;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(99, 102, 241, 0.4);
-    }
-
-    .stat-label {
-      font-size: 0.72rem;
+      background: var(--cta);
+      color: var(--bg);
+      border-color: var(--cta);
       font-weight: 800;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
-    .stat-value {
-      font-size: 1.85rem;
-      font-weight: 900;
-      line-height: 1.1;
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
-    .stat-sub {
-      font-size: 0.72rem;
-      color: var(--text-light);
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    /* Main Container */
+    .crm-main {
+      max-width: 1200px;
+      margin: 18px auto 0;
+      padding: 0 18px;
     }
 
-    .val-rev { color: #60a5fa; }
-    .val-paid { color: #34d399; }
-    .val-abandoned { color: #f87171; }
-    .val-recover { color: #fbbf24; }
-    .val-conv { color: #c084fc; }
-
-    /* Collapsible Sections */
-    .dashboard-accordion {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 12px;
-      margin-bottom: 24px;
-      overflow: hidden;
-    }
-
-    .accordion-header {
-      padding: 16px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      background: rgba(255, 255, 255, 0.01);
-      transition: background 0.2s;
-    }
-
-    .accordion-header:hover {
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .accordion-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .accordion-content {
-      padding: 0 20px 20px;
-      border-top: 1px solid var(--surface-border);
-    }
-
-    /* WhatsApp Templates Grid */
-    .scripts-grid {
+    /* KPI Strip */
+    .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-top: 18px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .script-item {
-      background: #0a0f1d;
-      border: 1px solid var(--surface-border);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
     }
 
-    .script-badge {
-      font-size: 0.68rem;
-      font-weight: 800;
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--gold-subtle);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: #60a5fa;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .script-name {
-      font-size: 0.85rem;
+    .kpi-val {
+      font-size: 1.55rem;
       font-weight: 800;
-      color: #fff;
-      margin-bottom: 8px;
+      color: var(--gold);
+      line-height: 1.15;
     }
 
-    .script-body {
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      margin-bottom: 12px;
-      white-space: pre-line;
-      flex-grow: 1;
-      font-family: var(--font);
+    .kpi-val.accent { color: var(--cta); }
+
+    .kpi-sub {
+      font-size: 0.74rem;
+      color: var(--gold-muted);
+      margin-top: 3px;
     }
 
-    /* Orders Management Table Area */
-    .orders-area {
+    /* Pipeline Toolbar */
+    .toolbar {
       background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .table-toolbar {
-      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       flex-wrap: wrap;
-      gap: 14px;
-      border-bottom: 1px solid var(--surface-border);
-      background: rgba(15, 23, 42, 0.4);
     }
 
-    .tab-pills {
-      display: flex;
-      background: #090e1a;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1px solid var(--surface-border);
-      gap: 2px;
-    }
-
-    .tab-item {
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
+    .stage-tabs {
       display: flex;
       align-items: center;
       gap: 6px;
-      transition: all 0.15s;
+      overflow-x: auto;
+      max-width: 100%;
+      padding-bottom: 2px;
     }
 
-    .tab-item.active {
-      background: var(--brand-blue);
-      color: #fff;
-    }
-
-    .tab-count {
-      font-size: 0.7rem;
-      padding: 1px 6px;
+    .tab-btn {
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--gold-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
     }
 
-    .table-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .tab-btn.active {
+      background: var(--cta);
+      color: var(--bg);
+      border-color: var(--cta);
     }
 
     .search-input {
-      background: #0a0f1d;
-      border: 1px solid var(--surface-border);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      width: 250px;
-      outline: none;
-    }
-    .search-input:focus {
-      border-color: var(--brand-blue);
-    }
-
-    .select-dropdown {
-      background: #0a0f1d;
-      border: 1px solid var(--surface-border);
-      color: var(--text-muted);
+      width: 260px;
+      max-width: 100%;
       padding: 8px 12px;
       border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    /* Table Styles */
-    .orders-table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--gold);
       font-size: 0.84rem;
     }
 
-    .orders-table th {
-      background: #0e1526;
-      color: var(--text-muted);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--surface-border);
-    }
+    .search-input::placeholder { color: var(--gold-subtle); }
+    .search-input:focus { outline: none; border-color: var(--cta); }
 
-    .orders-table td {
-      padding: 14px 20px;
-      border-bottom: 1px solid rgba(34, 47, 70, 0.6);
-      vertical-align: middle;
-    }
-
-    .orders-table tr:hover td {
-      background: rgba(255, 255, 255, 0.015);
-    }
-
-    /* Badges */
-    .status-badge {
+    /* Status Badges */
+    .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      cursor: pointer;
-      user-select: none;
     }
 
-    .status-paid {
-      background: var(--success-soft);
-      color: var(--success);
-      border: 1px solid var(--success-border);
+    .badge-paid { background: var(--cta-soft); color: var(--cta); border: 1px solid var(--cta-border); }
+    .badge-abandoned { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-contacted { background: rgba(242, 215, 164, 0.14); color: var(--gold); border: 1px solid var(--border-strong); }
+    .badge-follow_up { background: rgba(242, 215, 164, 0.1); color: var(--gold-muted); border: 1px solid var(--border); }
+    .badge-closed { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
+
+    /* Desktop CRM Table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
     }
 
-    .status-abandoned {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border: 1px solid var(--danger-border);
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
     }
 
-    .status-contacted {
-      background: var(--warning-soft);
-      color: var(--warning);
-      border: 1px solid var(--warning-border);
-    }
-
-    .btn-wa-action {
-      background: #128c7e;
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.75rem;
+    th {
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 0.72rem;
       font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--gold-subtle);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .stage-select {
+      background: var(--bg);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .note-input {
+      width: 100%;
+      min-width: 150px;
+      background: var(--bg);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      transition: background 0.2s;
-      border: none;
-      cursor: pointer;
-    }
-    .btn-wa-action:hover {
-      background: #075e54;
+      gap: 4px;
     }
 
-    .action-icon-btn {
-      background: #0f172a;
-      border: 1px solid var(--surface-border);
-      color: var(--text-muted);
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 0.8rem;
-      transition: all 0.15s;
-    }
-    .action-icon-btn:hover {
-      color: #fff;
-      border-color: #3b82f6;
-      background: #1e293b;
+    .mini-btn.wa {
+      background: var(--cta-soft);
+      color: var(--cta);
+      border-color: var(--cta-border);
     }
 
-    /* Passcode Gate Overlay */
-    #lockOverlay {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at center, #17233a 0%, #060911 100%);
-      z-index: 99999;
+    .mini-btn.del {
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    /* Mobile CRM Cards (Hidden on Desktop) */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lead-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      backdrop-filter: blur(12px);
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .lock-card {
-      background: rgba(17, 24, 39, 0.95);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 35px rgba(59, 130, 246, 0.2);
-      border-radius: 20px;
-      padding: 40px 32px;
-      width: 100%;
-      max-width: 420px;
-      text-align: center;
-    }
-
-    .lock-icon-wrap {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(59, 130, 246, 0.15);
-      border: 1px solid rgba(59, 130, 246, 0.3);
+    .lead-card-top {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      margin: 0 auto 16px;
-    }
-
-    .lock-title {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .lock-subtitle {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 24px;
-      line-height: 1.45;
-    }
-
-    .passcode-input {
-      width: 100%;
-      background: #0a0e19;
-      border: 1.5px solid var(--surface-border);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      text-align: center;
-      letter-spacing: 0.1em;
-      outline: none;
-      transition: all 0.2s ease;
-      margin-bottom: 14px;
-    }
-    .passcode-input:focus {
-      border-color: var(--brand-blue);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
-    }
-
-    .passcode-submit-btn {
-      width: 100%;
-      padding: 12px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 8px;
-      transition: transform 0.2s;
-    }
-    .passcode-submit-btn:hover {
-      transform: translateY(-1px);
     }
 
-    .passcode-error {
-      color: #f87171;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-top: 12px;
-      min-height: 20px;
+    .lead-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
     }
 
-    /* Modal Component */
+    .lead-id {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--gold-subtle);
+    }
+
+    .lead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.78rem;
+      color: var(--gold-muted);
+    }
+
+    .lead-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .lead-actions {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .lead-actions .mini-btn {
+      justify-content: center;
+      padding: 8px 6px;
+      font-size: 0.74rem;
+    }
+
+    /* Modals */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(10, 11, 14, 0.86);
       backdrop-filter: blur(6px);
-      z-index: 10000;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-    }
-    .modal-overlay.open {
-      display: flex;
+      z-index: 200;
+      padding: 16px;
     }
 
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--surface-border);
-      border-radius: 16px;
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
       width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--surface-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1.3rem;
-      cursor: pointer;
-    }
-    .modal-close:hover { color: #fff; }
-
-    .modal-body {
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
       padding: 22px;
     }
 
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    .form-control {
-      width: 100%;
-      background: #0a0e19;
-      border: 1px solid var(--surface-border);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      outline: none;
-    }
-    .form-control:focus {
-      border-color: var(--brand-blue);
-    }
-
-    /* Terminal Console */
-    .terminal-box {
-      background: #060911;
-      border: 1px solid var(--surface-border);
-      border-radius: 8px;
-      padding: 12px 16px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: #38bdf8;
-      max-height: 180px;
-      overflow-y: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    /* Toast Notification */
-    #toastNotice {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid var(--surface-border);
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      z-index: 999999;
-      transform: translateY(100px);
-      opacity: 0;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    .modal-head {
       display: flex;
       align-items: center;
-      gap: 10px;
-    }
-    #toastNotice.show {
-      transform: translateY(0);
-      opacity: 1;
+      justify-content: space-between;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 1100px) {
-      .stats-grid { grid-template-columns: repeat(3, 1fr); }
-      .scripts-grid { grid-template-columns: repeat(2, 1fr); }
+    .modal-title { font-size: 1.05rem; font-weight: 800; color: var(--gold); }
+
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--gold-muted); margin-bottom: 4px; }
+    .field-input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--gold);
+      font-size: 0.88rem;
     }
-    @media (max-width: 768px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .scripts-grid { grid-template-columns: 1fr; }
-      .top-bar { flex-direction: column; align-items: stretch; }
-      .table-toolbar { flex-direction: column; align-items: stretch; }
+    .field-input:focus { outline: none; border-color: var(--cta); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 18px;
+      color: var(--gold-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 820px) {
+      .crm-header-inner { padding: 10px 14px; }
+      .crm-main { padding: 0 12px; margin-top: 12px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-val { font-size: 1.25rem; }
+      .toolbar { padding: 10px; gap: 10px; }
       .search-input { width: 100%; }
-    }
-    @media (max-width: 480px) {
-      .stats-grid { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+      .btn { padding: 7px 10px; font-size: 0.75rem; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Passcode Gate Overlay -->
-  <div id="lockOverlay">
-    <div class="lock-card">
-      <div class="lock-icon-wrap">🛡️</div>
-      <div style="font-size: 0.72rem; font-weight: 800; color: #60a5fa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">
-        Dropship India Admin
+  <!-- Login Gate -->
+  <div class="modal-overlay open" id="loginOverlay">
+    <div class="modal-box" style="max-width: 380px;">
+      <div class="modal-head">
+        <div class="modal-title">Dropship India CRM</div>
       </div>
-      <h2 class="lock-title">Mission Control Access</h2>
-      <p class="lock-subtitle">Access to live customer orders, revenue analytics, and lead recovery automation is restricted.</p>
-      
-      <form onsubmit="event.preventDefault(); unlockAdmin();">
-        <input 
-          type="password" 
-          id="passcodeInput" 
-          class="passcode-input" 
-          placeholder="Enter Passcode..." 
-          autocomplete="off"
-          required
-        >
-        <button type="submit" class="passcode-submit-btn">
-          Unlock Dashboard &rarr;
-        </button>
+      <p style="font-size: 0.82rem; color: var(--gold-muted); margin-bottom: 14px;">
+        Enter your admin passcode to manage leads, payments, and Meta CAPI.
+      </p>
+      <form onsubmit="handleLogin(event)">
+        <div class="field-group">
+          <label class="field-label" for="passcodeInput">Admin Passcode</label>
+          <input type="password" id="passcodeInput" class="field-input" placeholder="Enter passcode" required autocomplete="current-password">
+        </div>
+        <div id="loginError" style="font-size: 0.78rem; color: var(--danger); margin-bottom: 10px; min-height: 18px;"></div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Unlock CRM &rarr;</button>
       </form>
-      <div id="passcodeError" class="passcode-error"></div>
     </div>
   </div>
 
-  <div class="admin-container" id="adminContent" style="display: none;">
-
-    <!-- Top Navigation & Brand Bar -->
-    <header class="top-bar">
-      <div class="brand-section">
-        <div class="brand-logo">🌐</div>
-        <div>
-          <div class="brand-title">
-            <span>Dropship India</span>
-            <span style="font-size: 0.75rem; background: var(--surface-elevated); color: #94a3b8; padding: 2px 8px; border-radius: 6px; border: 1px solid var(--surface-border);">v2.4 Executive</span>
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px; margin-top: 3px;">
-            <div class="status-pill" id="serverStatusPill">
-              <span class="status-dot"></span>
-              <span id="serverStatusText">Connecting...</span>
-            </div>
-            <span style="font-size: 0.72rem; color: var(--text-light);" id="autoRefreshCountdown">Auto-sync: 10s</span>
-          </div>
-        </div>
+  <!-- Header -->
+  <header class="crm-header">
+    <div class="crm-header-inner">
+      <div class="brand">
+        <span class="brand-dot" id="statusDot"></span>
+        <span class="brand-title">Dropship CRM</span>
+        <span class="db-pill" id="dbBadge">Checking DB…</span>
       </div>
-
-      <div class="top-actions">
-        <button class="btn btn-secondary" onclick="loadOrders(true)">🔄 Sync Now</button>
-        <button class="btn btn-emerald" onclick="openModal('modalAddOrder')">➕ Add Lead</button>
-        <button class="btn btn-secondary" onclick="openModal('modalSettings')">⚙️ Settings</button>
-        <button class="btn btn-primary" onclick="visitStore()" title="Open Live Store in New Tab">Visit Store ↗</button>
-        <button class="btn btn-danger-outline" onclick="logoutAdmin()" title="Lock Admin Session">🔒 Lock</button>
+      <div class="header-actions">
+        <button type="button" class="btn" onclick="loadOrders()">Refresh</button>
+        <button type="button" class="btn btn-primary" onclick="openModal('addLeadModal')">+ Add Lead</button>
+        <button type="button" class="btn" onclick="openCapiModal()">CAPI</button>
+        <button type="button" class="btn btn-danger" onclick="logout()">Logout</button>
       </div>
-    </header>
+    </div>
+  </header>
 
-    <!-- Multi-URL & Domain Indicator Banner -->
-    <section class="domain-bar">
-      <div class="domain-info">
-        <span>📍 <strong>Active Store Origin:</strong></span>
-        <span class="domain-tag" id="activeStoreDomain">Detecting...</span>
-        <span style="color: var(--text-light); font-size: 0.75rem;">(All WhatsApp recovery links dynamically bind to this URL)</span>
+  <main class="crm-main">
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Paid Revenue</div>
+        <div class="kpi-val accent" id="kpiRevenue">₹0</div>
+        <div class="kpi-sub" id="kpiTodayRev">Today: ₹0</div>
       </div>
-      <div style="display: flex; gap: 8px;">
-        <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="openModal('modalBackup')">💾 Backup & Restore</button>
+      <div class="kpi-card">
+        <div class="kpi-label">Paid Orders</div>
+        <div class="kpi-val" id="kpiPaid">0</div>
+        <div class="kpi-sub" id="kpiTodayPaid">Today: 0</div>
       </div>
-    </section>
-
-    <!-- Executive KPI Grid -->
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>Gross Revenue</span>
-          <span style="font-size: 0.9rem;">💰</span>
-        </div>
-        <div class="stat-value val-rev" id="statRevenue">₹0</div>
-        <div class="stat-sub">From Verified Razorpay Payments</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pipeline Leads</div>
+        <div class="kpi-val" id="kpiAbandoned">0</div>
+        <div class="kpi-sub" id="kpiRecoverable">Recoverable: ₹0</div>
       </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>Paid Orders</span>
-          <span style="font-size: 0.9rem;">✅</span>
-        </div>
-        <div class="stat-value val-paid" id="statPaid">0</div>
-        <div class="stat-sub" id="statPaidSub">0% of total leads</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>Abandoned Leads</span>
-          <span style="font-size: 0.9rem;">⚠️</span>
-        </div>
-        <div class="stat-value val-abandoned" id="statAbandoned">0</div>
-        <div class="stat-sub">High-Intent Unfinished Checkouts</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>Recoverable Pipeline</span>
-          <span style="font-size: 0.9rem;">📈</span>
-        </div>
-        <div class="stat-value val-recover" id="statRecoverable">₹0</div>
-        <div class="stat-sub">Pending WhatsApp Conversion</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">
-          <span>Conversion Rate</span>
-          <span style="font-size: 0.9rem;">🎯</span>
-        </div>
-        <div class="stat-value val-conv" id="statConversion">0%</div>
-        <div class="stat-sub" id="statTodayMetric">Today: 0 paid</div>
+      <div class="kpi-card">
+        <div class="kpi-label">Conversion</div>
+        <div class="kpi-val" id="kpiConv">0%</div>
+        <div class="kpi-sub" id="kpiTotal">Total: 0 leads</div>
       </div>
     </section>
 
-    <!-- WhatsApp Follow-Up Templates Drawer -->
-    <section class="dashboard-accordion">
-      <div class="accordion-header" onclick="toggleAccordion('accordionTemplates')">
-        <div class="accordion-title">
-          <span>💬 High-Converting WhatsApp Follow-Up Templates</span>
-          <span style="font-size: 0.7rem; background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 2px 8px; border-radius: 4px; font-weight: 800;">4 PROVEN HOOKS</span>
-        </div>
-        <span style="font-size: 0.8rem; color: var(--text-light);" id="accordionTemplatesIcon">▼ Click to Expand</span>
+    <!-- Filter & Search Toolbar -->
+    <section class="toolbar">
+      <div class="stage-tabs" id="stageTabs">
+        <button type="button" class="tab-btn active" data-stage="ALL" onclick="setFilter('ALL', this)">All</button>
+        <button type="button" class="tab-btn" data-stage="PAID" onclick="setFilter('PAID', this)">Paid</button>
+        <button type="button" class="tab-btn" data-stage="ABANDONED" onclick="setFilter('ABANDONED', this)">Abandoned</button>
+        <button type="button" class="tab-btn" data-stage="CONTACTED" onclick="setFilter('CONTACTED', this)">Contacted</button>
+        <button type="button" class="tab-btn" data-stage="FOLLOW_UP" onclick="setFilter('FOLLOW_UP', this)">Follow-Up</button>
       </div>
-
-      <div class="accordion-content" id="accordionTemplates" style="display: block;">
-        <div class="scripts-grid">
-          <div class="script-item">
-            <span class="script-badge">Hook 01 • Recommended</span>
-            <div class="script-name">Friendly Payment Assist</div>
-            <div class="script-body" id="script1">Hey [NAME]! 👋 Saw that you were checking out the International Dropshipping Blueprint (₹199), but your checkout wasn't completed.
-
-Is everything okay with UPI or Card? Here is the link to finish and get your 5 bonus scripts:
-👉 [STORE_URL]
-
-Let me know if you need any help!</div>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyTemplateText('script1')">Copy Message</button>
-          </div>
-
-          <div class="script-item">
-            <span class="script-badge">Hook 02 • High Urgency</span>
-            <div class="script-name">20-Min Bonus Lock</div>
-            <div class="script-body" id="script2">Hi [NAME]! ⚡ Gurfateh here from Dropship India.
-
-I noticed your payment got interrupted. If you complete your ₹199 order within the next 20 mins, I'll personally unlock the Tier-1 Private Agent WeChat contact list for free:
-👉 [STORE_URL]
-
-Reply "DONE" after ordering!</div>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyTemplateText('script2')">Copy Message</button>
-          </div>
-
-          <div class="script-item">
-            <span class="script-badge">Hook 03 • Hindi Personal</span>
-            <div class="script-name">Founder Direct Solution</div>
-            <div class="script-body" id="script3">Hi [NAME], Gurfateh here!
-
-Maine dekha aap international dropshipping blueprint check kar rahe the but order incomplete reh gaya.
-
-Agar UPI ya Card me koi issue aa raha tha, to mujhe batayein I can help you out.
-Link: [STORE_URL]</div>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyTemplateText('script3')">Copy Message</button>
-          </div>
-
-          <div class="script-item">
-            <span class="script-badge">Hook 04 • UPI QR Fast Pay</span>
-            <div class="script-name">Direct UPI Recovery</div>
-            <div class="script-body" id="script4">Hey [NAME]! Did your bank app fail during payment?
-
-You can directly finish checkout on our secure portal or pay ₹199 via UPI:
-👉 [STORE_URL]
-
-Send screenshot here once completed to receive your PDF + 5 bonuses instantly.</div>
-            <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="copyTemplateText('script4')">Copy Message</button>
-          </div>
-        </div>
-      </div>
+      <input type="search" id="searchInput" class="search-input" placeholder="Search name, phone, email, ID…" oninput="renderOrders()">
     </section>
 
-    <!-- Orders & Abandoned Checkouts Table -->
-    <section class="orders-area">
-      <div class="table-toolbar">
-        <div class="tab-pills">
-          <button class="tab-item active" id="tabAll" onclick="setFilter('ALL')">
-            <span>All Leads</span>
-            <span class="tab-count" id="countAll">0</span>
-          </button>
-          <button class="tab-item" id="tabPaid" onclick="setFilter('PAID')">
-            <span>🟢 Paid</span>
-            <span class="tab-count" id="countPaid">0</span>
-          </button>
-          <button class="tab-item" id="tabAbandoned" onclick="setFilter('ABANDONED')">
-            <span>🔴 Abandoned</span>
-            <span class="tab-count" id="countAbandoned">0</span>
-          </button>
-          <button class="tab-item" id="tabContacted" onclick="setFilter('CONTACTED')">
-            <span>💬 Contacted</span>
-            <span class="tab-count" id="countContacted">0</span>
-          </button>
-        </div>
-
-        <div class="table-controls">
-          <select id="dateFilterSelect" class="select-dropdown" onchange="renderTable()">
-            <option value="ALL">All Time</option>
-            <option value="TODAY">Today Only</option>
-            <option value="YESTERDAY">Yesterday</option>
-            <option value="WEEK">Last 7 Days</option>
-          </select>
-
-          <input 
-            type="text" 
-            id="searchInput" 
-            class="search-input" 
-            placeholder="Search name, phone, email, ID..." 
-            oninput="renderTable()"
-          >
-
-          <button class="btn btn-secondary" onclick="exportCsv()" title="Download CSV for Excel">📥 Export CSV</button>
-        </div>
-      </div>
-
-      <div style="overflow-x: auto;">
-        <table class="orders-table">
-          <thead>
-            <tr>
-              <th>Customer</th>
-              <th>Contact Details</th>
-              <th>Date & Time</th>
-              <th>Amount</th>
-              <th>Status (Click to toggle)</th>
-              <th>Instant Action</th>
-            </tr>
-          </thead>
-          <tbody id="ordersTbody">
-            <tr>
-              <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
-                Loading orders from live server...
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <!-- Desktop Table -->
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Lead</th>
+            <th>Contact</th>
+            <th>Amount</th>
+            <th>Stage</th>
+            <th>CRM Note</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="desktopBody"></tbody>
+      </table>
     </section>
 
-  </div>
+    <!-- Mobile CRM Cards -->
+    <section class="mobile-cards" id="mobileCards"></section>
+  </main>
 
-  <!-- Modal: Manual Add Order / Lead -->
-  <div class="modal-overlay" id="modalAddOrder">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">➕ Add Order or Lead Manually</div>
-        <button class="modal-close" onclick="closeModal('modalAddOrder')">&times;</button>
+  <!-- Add Lead / Order Modal -->
+  <div class="modal-overlay" id="addLeadModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">Add CRM Lead / Order</div>
+        <button type="button" class="btn" onclick="closeModal('addLeadModal')">Close</button>
       </div>
-      <div class="modal-body">
-        <form onsubmit="event.preventDefault(); submitManualOrder();">
-          <div class="form-group">
-            <label class="form-label">Customer Name</label>
-            <input type="text" id="manualName" class="form-control" placeholder="e.g. Rahul Sharma" required>
+      <form onsubmit="createManualLead(event)">
+        <div class="field-group">
+          <label class="field-label">Customer Name</label>
+          <input type="text" id="newName" class="field-input" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Phone / WhatsApp</label>
+          <input type="tel" id="newPhone" class="field-input" required>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email</label>
+          <input type="email" id="newEmail" class="field-input">
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="field-group">
+            <label class="field-label">Amount (₹)</label>
+            <input type="number" id="newAmount" class="field-input" value="199" step="0.01">
           </div>
-          <div class="form-group">
-            <label class="form-label">Phone Number (10 Digits)</label>
-            <input type="text" id="manualPhone" class="form-control" placeholder="e.g. 9876543210" required>
+          <div class="field-group">
+            <label class="field-label">Stage</label>
+            <select id="newStatus" class="field-input">
+              <option value="PAID">PAID</option>
+              <option value="ABANDONED">ABANDONED</option>
+              <option value="CONTACTED">CONTACTED</option>
+              <option value="FOLLOW_UP">FOLLOW_UP</option>
+            </select>
           </div>
-          <div class="form-group">
-            <label class="form-label">Email Address</label>
-            <input type="email" id="manualEmail" class="form-control" placeholder="e.g. rahul@gmail.com">
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div class="form-group">
-              <label class="form-label">Status</label>
-              <select id="manualStatus" class="form-control">
-                <option value="PAID">🟢 PAID (Completed)</option>
-                <option value="ABANDONED">🔴 ABANDONED (Follow-up)</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Amount (₹)</label>
-              <input type="number" id="manualAmount" class="form-control" value="199">
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Payment ID (Optional)</label>
-            <input type="text" id="manualPayId" class="form-control" placeholder="e.g. pay_manual_01">
-          </div>
-          <button type="submit" class="btn btn-emerald" style="width: 100%; justify-content: center; padding: 12px;">Save Order to Database</button>
-        </form>
-      </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">CRM Note</label>
+          <input type="text" id="newNote" class="field-input" placeholder="Optional follow-up note">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 11px;">Save Lead</button>
+      </form>
     </div>
   </div>
 
-  <!-- Modal: Settings & Multi-URL Configuration -->
-  <div class="modal-overlay" id="modalSettings">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ Dashboard & Multi-URL Settings</div>
-        <button class="modal-close" onclick="closeModal('modalSettings')">&times;</button>
+  <!-- Meta CAPI Settings Modal -->
+  <div class="modal-overlay" id="capiModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">Meta CAPI Settings</div>
+        <button type="button" class="btn" onclick="closeModal('capiModal')">Close</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label class="form-label">Custom Store Recovery URL (Override Origin)</label>
-          <input type="text" id="settingStoreUrl" class="form-control" placeholder="Leave empty for auto-detected origin">
-          <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 4px;">
-            Default: Auto-detected (<code><span id="detectedOriginPreview"></span></code>). Change this if you want WhatsApp recovery messages to direct customers to a specific domain.
-          </div>
+      <form onsubmit="saveCapi(event)">
+        <div class="field-group">
+          <label class="field-label">Pixel ID</label>
+          <input type="text" id="capiPixel" class="field-input">
         </div>
-
-        <div class="form-group">
-          <label class="form-label">Backend API URL (For Remote Admin)</label>
-          <input type="text" id="settingApiUrl" class="form-control" placeholder="Default: Same origin (/api)">
-          <div style="font-size: 0.72rem; color: var(--text-light); margin-top: 4px;">
-            Allows running this admin dashboard as a standalone app or file on your computer pointing to your live Vercel backend.
-          </div>
+        <div class="field-group">
+          <label class="field-label">Access Token</label>
+          <input type="password" id="capiToken" class="field-input" placeholder="Leave blank to keep existing">
         </div>
-
-        <div class="form-group">
-          <label class="form-label">Auto-Refresh Interval</label>
-          <select id="settingAutoRefresh" class="form-control" onchange="changeAutoRefreshInterval(this.value)">
-            <option value="5000">Every 5 Seconds (High Frequency)</option>
-            <option value="10000" selected>Every 10 Seconds (Recommended)</option>
-            <option value="30000">Every 30 Seconds</option>
-            <option value="60000">Every 1 Minute</option>
-            <option value="0">Off (Manual Refresh Only)</option>
-          </select>
+        <div class="field-group">
+          <label class="field-label">Test Event Code</label>
+          <input type="text" id="capiTestCode" class="field-input">
         </div>
-
-        <hr style="border: none; border-top: 1px solid var(--surface-border); margin: 20px 0;">
-
-        <!-- Meta CAPI Quick Settings -->
-        <div class="modal-title" style="margin-bottom: 14px; font-size: 0.95rem;">🎯 Meta Pixel & CAPI Credentials</div>
-        
-        <div class="form-group">
-          <label class="form-label">Conversions API Access Token</label>
-          <input type="password" id="capiAccessTokenInput" class="form-control" placeholder="● Token active & configured (paste to update)">
+        <div style="display: flex; gap: 8px;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Save Settings</button>
+          <button type="button" class="btn" onclick="sendTestCapi()">Test Event</button>
         </div>
-
-        <div class="form-group">
-          <label class="form-label">Test Event Code (Optional)</label>
-          <input type="text" id="capiTestCodeInput" class="form-control" placeholder="e.g. TEST69070">
-        </div>
-
-        <div style="display: flex; gap: 10px; margin-bottom: 14px;">
-          <button class="btn btn-primary" style="flex: 1;" onclick="saveSettings()">Save All Settings</button>
-          <button class="btn btn-emerald" style="flex: 1;" onclick="triggerCapiTest('Purchase')">⚡ Test CAPI Purchase</button>
-        </div>
-
-        <div id="capiConsole" class="terminal-box" style="display: none;"></div>
-      </div>
+        <div id="capiStatus" style="font-size: 0.78rem; color: var(--gold-muted); margin-top: 10px;"></div>
+      </form>
     </div>
-  </div>
-
-  <!-- Modal: Backup & Restore -->
-  <div class="modal-overlay" id="modalBackup">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">💾 Backup, Restore & Cloud Sync</div>
-        <button class="modal-close" onclick="closeModal('modalBackup')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 18px;">
-          Your orders are automatically cached locally in your browser so you never lose leads even if serverless containers restart. Use the tools below to export or restore backups anytime.
-        </p>
-
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <button class="btn btn-secondary" style="padding: 12px; justify-content: center;" onclick="downloadJsonBackup()">
-            📥 Download Full JSON Backup
-          </button>
-          
-          <button class="btn btn-secondary" style="padding: 12px; justify-content: center;" onclick="document.getElementById('importJsonFile').click()">
-            📤 Restore Orders from JSON Backup
-          </button>
-          <input type="file" id="importJsonFile" accept=".json" style="display: none;" onchange="handleImportJson(event)">
-
-          <button class="btn btn-emerald" style="padding: 12px; justify-content: center;" onclick="syncBrowserCacheToServer()">
-            🔄 Force Push Local Cache to Server Database
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification Bar -->
-  <div id="toastNotice">
-    <span id="toastIcon">✓</span>
-    <span id="toastMsg">Action completed successfully</span>
   </div>
 
   <script>
-    const REQUIRED_PASSCODE = 'dropshippingadmin';
-    const CACHE_KEY = 'dropship_admin_orders_cache';
-    const SETTINGS_KEY = 'dropship_admin_settings';
-
+    const PASS_KEY = 'dropship_admin_passcode';
+    let passcode = sessionStorage.getItem(PASS_KEY) || '';
     let allOrders = [];
-    let currentFilter = 'ALL';
-    let autoRefreshTimer = null;
-    let refreshIntervalMs = 10000;
-    let countdownSecs = 10;
-    let countdownInterval = null;
+    let activeFilter = 'ALL';
 
-    // Load initial settings
-    let adminSettings = {
-      customStoreUrl: '',
-      customApiUrl: '',
-      refreshInterval: 10000
-    };
-
-    try {
-      const savedSettings = localStorage.getItem(SETTINGS_KEY);
-      if (savedSettings) adminSettings = Object.assign(adminSettings, JSON.parse(savedSettings));
-    } catch(e) {}
-
-    function getStoreUrl() {
-      if (adminSettings.customStoreUrl && adminSettings.customStoreUrl.trim()) {
-        return adminSettings.customStoreUrl.trim().replace(/\/$/, '');
-      }
-      return window.location.origin;
+    function esc(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
-    function getApiBase() {
-      if (adminSettings.customApiUrl && adminSettings.customApiUrl.trim()) {
-        return adminSettings.customApiUrl.trim().replace(/\/$/, '');
-      }
-      return '';
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function authHeaders() {
+      return { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode };
     }
 
-    function getSavedPasscode() {
-      const searchParams = new URLSearchParams(window.location.search);
-      const urlPass = searchParams.get('passcode');
-      if (urlPass === REQUIRED_PASSCODE) {
-        sessionStorage.setItem('admin_passcode', urlPass);
-        return urlPass;
-      }
-      return sessionStorage.getItem('admin_passcode') || '';
-    }
-
-    function checkAuth() {
-      const saved = getSavedPasscode();
-      const overlay = document.getElementById('lockOverlay');
-      const content = document.getElementById('adminContent');
-
-      if (saved === REQUIRED_PASSCODE) {
-        overlay.style.display = 'none';
-        content.style.display = 'block';
-
-        // Update active store domain display
-        document.getElementById('activeStoreDomain').textContent = getStoreUrl();
-        const previewEl = document.getElementById('detectedOriginPreview');
-        if (previewEl) previewEl.textContent = window.location.origin;
-
-        // Populate settings inputs
-        const settingStoreInput = document.getElementById('settingStoreUrl');
-        if (settingStoreInput) settingStoreInput.value = adminSettings.customStoreUrl || '';
-        const settingApiInput = document.getElementById('settingApiUrl');
-        if (settingApiInput) settingApiInput.value = adminSettings.customApiUrl || '';
-
-        // Load cached orders instantly for zero flicker
-        loadLocalCache();
-        renderTable();
-
-        // Fetch fresh orders & CAPI config
-        loadOrders();
-        loadCapiSettings();
-        startAutoRefresh();
-        return true;
+    async function handleLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('passcodeInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = 'Checking…';
+      passcode = input;
+      const ok = await loadOrders();
+      if (ok) {
+        sessionStorage.setItem(PASS_KEY, passcode);
+        closeModal('loginOverlay');
+        errEl.textContent = '';
       } else {
-        overlay.style.display = 'flex';
-        content.style.display = 'none';
-        const input = document.getElementById('passcodeInput');
-        if (input) {
-          input.value = '';
-          setTimeout(() => input.focus(), 150);
+        passcode = '';
+        errEl.textContent = 'Invalid passcode. Please try again.';
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem(PASS_KEY);
+      passcode = '';
+      openModal('loginOverlay');
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/admin/health');
+        const data = await res.json();
+        const badge = document.getElementById('dbBadge');
+        const dot = document.getElementById('statusDot');
+        if (data.hasSupabase) {
+          badge.textContent = 'Supabase DB';
+          dot.style.background = 'var(--cta)';
+        } else if (data.hasCloudKv) {
+          badge.textContent = 'Cloud KV';
+          dot.style.background = 'var(--cta)';
+        } else {
+          badge.textContent = 'Local JSON';
+          dot.style.background = 'var(--warn)';
         }
+      } catch (e) {}
+    }
+
+    async function loadOrders() {
+      if (!passcode) return false;
+      try {
+        const res = await fetch('/api/admin/orders', { headers: { 'X-Admin-Passcode': passcode } });
+        if (res.status === 401) return false;
+        const data = await res.json();
+        if (!data.success) return false;
+
+        allOrders = Array.isArray(data.orders) ? data.orders : [];
+        const s = data.stats || {};
+        document.getElementById('kpiRevenue').textContent = `₹${Math.round(s.totalRevenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('kpiTodayRev').textContent = `Today: ₹${Math.round(s.todayRevenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('kpiPaid').textContent = s.paidCount || 0;
+        document.getElementById('kpiTodayPaid').textContent = `Today: ${s.todayPaidCount || 0}`;
+        document.getElementById('kpiAbandoned').textContent = s.abandonedCount || 0;
+        document.getElementById('kpiRecoverable').textContent = `Recoverable: ₹${Math.round(s.recoverableRevenue || 0).toLocaleString('en-IN')}`;
+        document.getElementById('kpiConv').textContent = `${s.conversionRate || 0}%`;
+        document.getElementById('kpiTotal').textContent = `Total: ${s.totalOrders || 0} leads`;
+
+        renderOrders();
+        checkHealth();
+        return true;
+      } catch (e) {
         return false;
       }
     }
 
-    function unlockAdmin() {
-      const input = document.getElementById('passcodeInput');
-      const errEl = document.getElementById('passcodeError');
-      const entered = (input.value || '').trim();
-
-      if (entered === REQUIRED_PASSCODE) {
-        sessionStorage.setItem('admin_passcode', entered);
-        errEl.textContent = '';
-        checkAuth();
-      } else {
-        errEl.textContent = '❌ Incorrect passcode. Please try again.';
-        input.focus();
-        input.select();
-      }
+    function setFilter(stage, btn) {
+      activeFilter = stage;
+      document.querySelectorAll('#stageTabs .tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderOrders();
     }
 
-    function logoutAdmin() {
-      sessionStorage.removeItem('admin_passcode');
-      checkAuth();
+    function stageBadgeClass(st) {
+      const s = String(st || 'ABANDONED').toLowerCase();
+      if (s === 'paid') return 'badge-paid';
+      if (s === 'contacted') return 'badge-contacted';
+      if (s === 'follow_up') return 'badge-follow_up';
+      if (s === 'closed') return 'badge-closed';
+      return 'badge-abandoned';
     }
 
-    // Local Storage Cache Management
-    function loadLocalCache() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            allOrders = parsed;
-            recalculateLocalStats();
-          }
-        }
-      } catch (e) {}
+    function waLink(o) {
+      const digits = String(o.phone || '').replace(/\D/g, '');
+      if (!digits) return '#';
+      const phone = digits.length === 10 ? `91${digits}` : digits;
+      const msg = encodeURIComponent(`Hi ${o.name || ''}, saw you checked out our International Dropshipping 18-Page Guide (₹199). Need any help completing your order?`);
+      return `https://wa.me/${phone}?text=${msg}`;
     }
 
-    function saveLocalCache() {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(allOrders));
-      } catch (e) {}
+    function formatTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ' ' +
+             d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
     }
 
-    // API: Fetch Orders
-    async function loadOrders(isManual = false) {
-      const passcode = getSavedPasscode();
-      if (passcode !== REQUIRED_PASSCODE) return;
-
-      const pillText = document.getElementById('serverStatusText');
-      const dot = document.querySelector('.status-dot');
-
-      if (isManual) {
-        pillText.textContent = 'Syncing...';
-      }
-
-      try {
-        const apiUrl = `${getApiBase()}/api/admin/orders`;
-        const res = await fetch(apiUrl, {
-          headers: { 'X-Admin-Passcode': passcode }
-        });
-
-        if (res.status === 401) {
-          logoutAdmin();
-          return;
-        }
-
-        if (!res.ok) {
-          throw new Error(`Server returned HTTP ${res.status}`);
-        }
-
-        const data = await res.json();
-        if (data.success) {
-          pillText.textContent = 'Live Server Connected';
-          if (dot) dot.style.background = '#10b981';
-
-          // Merge server orders with local cache by ID
-          const orderMap = new Map();
-          for (let o of allOrders) { if (o.id) orderMap.set(o.id, o); }
-          for (let o of (data.orders || [])) { if (o.id) orderMap.set(o.id, o); }
-
-          const merged = Array.from(orderMap.values()).sort((a, b) => new Date(b.date) - new Date(a.date));
-          const hasNewLocalOrders = merged.length > (data.orders || []).length;
-          allOrders = merged;
-          saveLocalCache();
-
-          // If local cache had orders the server container was missing, push them to server immediately!
-          if (hasNewLocalOrders) {
-            fetch(`${getApiBase()}/api/admin/orders/sync`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-              body: JSON.stringify({ orders: allOrders })
-            }).catch(() => {});
-          }
-
-          updateStats(data.stats);
-          recalculateLocalStats(); // Ensures stats always include any newly merged local orders
-          renderTable();
-
-          if (isManual) showToast('✓ Synced with live server database');
-        }
-      } catch (err) {
-        console.warn('Orders sync notice:', err.message);
-        pillText.textContent = 'Offline / Cached Mode';
-        if (dot) dot.style.background = '#f59e0b';
-        recalculateLocalStats();
-        renderTable();
-      }
-    }
-
-    function updateStats(stats) {
-      if (!stats) return;
-      document.getElementById('statRevenue').textContent = `₹${(stats.totalRevenue || 0).toLocaleString('en-IN')}`;
-      document.getElementById('statPaid').textContent = stats.paidCount || 0;
-      document.getElementById('statAbandoned').textContent = stats.abandonedCount || 0;
-      document.getElementById('statRecoverable').textContent = `₹${(stats.recoverableRevenue || (stats.abandonedCount * 199) || 0).toLocaleString('en-IN')}`;
-      document.getElementById('statConversion').textContent = `${stats.conversionRate || 0}%`;
-
-      document.getElementById('countAll').textContent = stats.totalOrders || allOrders.length;
-      document.getElementById('countPaid').textContent = stats.paidCount || 0;
-      document.getElementById('countAbandoned').textContent = stats.abandonedCount || 0;
-      document.getElementById('countContacted').textContent = stats.contactedCount || 0;
-
-      const paidPct = stats.totalOrders > 0 ? ((stats.paidCount / stats.totalOrders) * 100).toFixed(0) : 0;
-      document.getElementById('statPaidSub').textContent = `${paidPct}% checkout conversion`;
-
-      if (stats.todayPaidCount !== undefined) {
-        document.getElementById('statTodayMetric').textContent = `Today: ${stats.todayPaidCount} paid (₹${(stats.todayRevenue || 0).toLocaleString('en-IN')})`;
-      }
-    }
-
-    function recalculateLocalStats() {
-      const paid = allOrders.filter(o => o.status === 'PAID');
-      const abandoned = allOrders.filter(o => o.status === 'ABANDONED');
-      const contacted = allOrders.filter(o => o.contacted === true || o.status === 'CONTACTED');
-      const totalRev = paid.reduce((sum, o) => sum + (Number(o.amount) || 199), 0);
-
-      updateStats({
-        totalOrders: allOrders.length,
-        paidCount: paid.length,
-        abandonedCount: abandoned.length,
-        contactedCount: contacted.length,
-        totalRevenue: totalRev,
-        recoverableRevenue: abandoned.length * 199,
-        conversionRate: allOrders.length > 0 ? ((paid.length / allOrders.length) * 100).toFixed(1) : 0,
-        todayPaidCount: 0,
-        todayRevenue: 0
+    function renderOrders() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = allOrders.filter(o => {
+        const st = String(o.status || 'ABANDONED').toUpperCase();
+        if (activeFilter !== 'ALL' && st !== activeFilter) return false;
+        if (!q) return true;
+        return [o.name, o.email, o.phone, o.id, o.order_id, o.payment_id, o.notes]
+          .some(v => String(v || '').toLowerCase().includes(q));
       });
-    }
 
-    function setFilter(filter) {
-      currentFilter = filter;
-      document.getElementById('tabAll').classList.toggle('active', filter === 'ALL');
-      document.getElementById('tabPaid').classList.toggle('active', filter === 'PAID');
-      document.getElementById('tabAbandoned').classList.toggle('active', filter === 'ABANDONED');
-      document.getElementById('tabContacted').classList.toggle('active', filter === 'CONTACTED');
-      renderTable();
-    }
-
-    function renderTable() {
-      const search = document.getElementById('searchInput').value.toLowerCase().trim();
-      const dateFilter = document.getElementById('dateFilterSelect').value;
-      const tbody = document.getElementById('ordersTbody');
-
-      const now = new Date();
-      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const startOfYesterday = startOfToday - (24 * 60 * 60 * 1000);
-      const startOfWeek = startOfToday - (7 * 24 * 60 * 60 * 1000);
-
-      let filtered = allOrders.filter(o => {
-        // Status filter
-        if (currentFilter === 'PAID' && o.status !== 'PAID') return false;
-        if (currentFilter === 'ABANDONED' && o.status !== 'ABANDONED') return false;
-        if (currentFilter === 'CONTACTED' && (o.contacted !== true && o.status !== 'CONTACTED')) return false;
-
-        // Date filter
-        const orderTime = new Date(o.date).getTime();
-        if (dateFilter === 'TODAY' && orderTime < startOfToday) return false;
-        if (dateFilter === 'YESTERDAY' && (orderTime < startOfYesterday || orderTime >= startOfToday)) return false;
-        if (dateFilter === 'WEEK' && orderTime < startOfWeek) return false;
-
-        // Search text
-        if (search) {
-          const hay = `${o.name || ''} ${o.email || ''} ${o.phone || ''} ${o.id || ''} ${o.payment_id || ''}`.toLowerCase();
-          return hay.includes(search);
-        }
-
-        return true;
-      });
+      const tbody = document.getElementById('desktopBody');
+      const mobile = document.getElementById('mobileCards');
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 48px 20px; color: var(--text-muted);">
-              <div style="font-size: 1.5rem; margin-bottom: 8px;">🔍</div>
-              No orders or leads found matching this filter.
-            </td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No matching leads found.</td></tr>`;
+        mobile.innerHTML = `<div class="lead-card empty-state">No matching leads found.</div>`;
         return;
       }
 
-      const storeUrl = getStoreUrl();
+      tbody.innerHTML = filtered.map(o => `
+        <tr>
+          <td>
+            <div style="font-weight: 800;">${esc(o.name || 'Guest')}</div>
+            <div class="lead-id">${esc(o.order_id || o.id)}</div>
+            <div style="font-size: 0.72rem; color: var(--gold-subtle);">${formatTime(o.date)}</div>
+          </td>
+          <td>
+            <div>${esc(o.phone || '—')}</div>
+            <div style="font-size: 0.75rem; color: var(--gold-muted);">${esc(o.email || '—')}</div>
+          </td>
+          <td style="font-weight: 800; color: var(--cta);">₹${esc(o.amount || 199)}</td>
+          <td>
+            <div style="margin-bottom: 6px;"><span class="badge ${stageBadgeClass(o.status)}">${esc(o.status || 'ABANDONED')}</span></div>
+            <select class="stage-select" onchange="updateLead('${esc(o.id)}', { status: this.value })">
+              ${['ABANDONED','CONTACTED','FOLLOW_UP','PAID','CLOSED'].map(st =>
+                `<option value="${st}" ${String(o.status).toUpperCase() === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </td>
+          <td>
+            <div style="display: flex; gap: 6px;">
+              <input class="note-input" id="note-d-${esc(o.id)}" value="${esc(o.notes || '')}" placeholder="Add CRM note…">
+              <button type="button" class="mini-btn" onclick="saveNote('${esc(o.id)}', 'note-d-${esc(o.id)}')">Save</button>
+            </div>
+          </td>
+          <td>
+            <div class="row-actions">
+              ${o.phone ? `<a class="mini-btn wa" href="${waLink(o)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+              ${o.phone ? `<a class="mini-btn" href="tel:${esc(o.phone)}">Call</a>` : ''}
+              <button type="button" class="mini-btn del" onclick="deleteLead('${esc(o.id)}')">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
 
-      tbody.innerHTML = filtered.map(o => {
-        const isPaid = o.status === 'PAID';
-        const isContacted = Boolean(o.contacted) || o.status === 'CONTACTED';
-        const dateObj = new Date(o.date);
-        const dateStr = dateObj.toLocaleString('en-IN', {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-
-        // Check if created today
-        const isToday = dateObj.getTime() >= startOfToday;
-
-        let cleanPhone = (o.phone || '').replace(/\D/g, '');
-        if (cleanPhone.length === 10) cleanPhone = '91' + cleanPhone;
-
-        const customerName = escapeHtml(o.name || 'Anonymous');
-        const orderAmt = o.amount || 1;
-        const waMsg = encodeURIComponent(
-          `Hey ${customerName}! 👋 Saw you were checking out the International Dropshipping Blueprint (₹${orderAmt}). Did your payment get interrupted? Here is the direct link: ${storeUrl}`
-        );
-        const waLink = `https://wa.me/${cleanPhone}?text=${waMsg}`;
-
-        return `
-          <tr>
-            <td>
-              <div style="font-weight: 800; color: #fff; display: flex; align-items: center; gap: 6px;">
-                <span>${customerName}</span>
-                ${isToday ? '<span style="font-size: 0.65rem; background: #1e3a8a; color: #93c5fd; padding: 1px 6px; border-radius: 4px;">TODAY</span>' : ''}
-              </div>
-              <div style="font-size: 0.72rem; color: #64748b; font-family: monospace;">${o.id}</div>
-            </td>
-            <td>
-              <div style="color: #cbd5e1; font-weight: 600; display: flex; align-items: center; gap: 6px;">
-                <span>${escapeHtml(o.phone || 'No phone')}</span>
-                ${cleanPhone ? `<a href="tel:${cleanPhone}" class="action-icon-btn" title="Call Customer">📞</a>` : ''}
-              </div>
-              <div style="font-size: 0.75rem; color: #94a3b8; display: flex; align-items: center; gap: 4px; margin-top: 2px;">
-                <span>${escapeHtml(o.email || 'No email')}</span>
-                ${o.email ? `<a href="mailto:${escapeHtml(o.email)}" class="action-icon-btn" style="width: 20px; height: 20px; font-size: 0.68rem;" title="Send Email">✉️</a>` : ''}
-              </div>
-            </td>
-            <td style="color: #94a3b8; font-size: 0.8rem;">
-              <div>${dateStr}</div>
-              <div style="font-size: 0.7rem; color: #64748b;">${timeAgo(dateObj)}</div>
-            </td>
-            <td style="font-weight: 800; color: #fff;">
-              ₹${orderAmt}
-            </td>
-            <td>
-              <span 
-                class="status-badge ${isPaid ? 'status-paid' : (isContacted ? 'status-contacted' : 'status-abandoned')}"
-                onclick="toggleOrderStatus('${o.id}')"
-                title="Click to change status"
-              >
-                ${isPaid ? '● PAID' : (isContacted ? '💬 CONTACTED' : '⚠ ABANDONED')}
-              </span>
-            </td>
-            <td>
-              <div style="display: flex; align-items: center; gap: 8px;">
-                ${!isPaid && cleanPhone ? `
-                  <a href="${waLink}" target="_blank" class="btn-wa-action" onclick="markOrderContacted('${o.id}')">
-                    <span>📲 WhatsApp</span>
-                  </a>
-                ` : isPaid ? `
-                  <span style="font-family: monospace; font-size: 0.78rem; color: #10b981; font-weight: 700;">
-                    ${escapeHtml(o.payment_id || 'Verified')}
-                  </span>
-                ` : `
-                  <span style="color: #64748b; font-size: 0.75rem;">No Phone</span>
-                `}
-
-                <button class="action-icon-btn" style="color: #f87171;" title="Delete Order" onclick="deleteOrder('${o.id}')">
-                  🗑️
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      mobile.innerHTML = filtered.map(o => `
+        <article class="lead-card">
+          <div class="lead-card-top">
+            <div>
+              <div class="lead-name">${esc(o.name || 'Guest')}</div>
+              <div class="lead-id">${esc(o.order_id || o.id)} &bull; ${formatTime(o.date)}</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-weight: 800; color: var(--cta); font-size: 1rem;">₹${esc(o.amount || 199)}</div>
+              <span class="badge ${stageBadgeClass(o.status)}">${esc(o.status || 'ABANDONED')}</span>
+            </div>
+          </div>
+          <div class="lead-meta">
+            <span>📞 ${esc(o.phone || 'No phone')}</span>
+            <span>✉️ ${esc(o.email || 'No email')}</span>
+          </div>
+          <div class="lead-controls">
+            <input class="note-input" id="note-m-${esc(o.id)}" value="${esc(o.notes || '')}" placeholder="CRM follow-up note…">
+            <button type="button" class="mini-btn" onclick="saveNote('${esc(o.id)}', 'note-m-${esc(o.id)}')">Save Note</button>
+          </div>
+          <div class="lead-actions">
+            <select class="stage-select" onchange="updateLead('${esc(o.id)}', { status: this.value })">
+              ${['ABANDONED','CONTACTED','FOLLOW_UP','PAID','CLOSED'].map(st =>
+                `<option value="${st}" ${String(o.status).toUpperCase() === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+            ${o.phone ? `<a class="mini-btn wa" href="${waLink(o)}" target="_blank" rel="noopener">WhatsApp</a>` : `<span class="mini-btn" style="opacity:0.4;">No WA</span>`}
+            ${o.phone ? `<a class="mini-btn" href="tel:${esc(o.phone)}">Call</a>` : `<span class="mini-btn" style="opacity:0.4;">No Tel</span>`}
+            <button type="button" class="mini-btn del" onclick="deleteLead('${esc(o.id)}')">Delete</button>
+          </div>
+        </article>
+      `).join('');
     }
 
-    // Toggle Order Status
-    async function toggleOrderStatus(orderId) {
-      const order = allOrders.find(o => o.id === orderId);
-      if (!order) return;
-
-      const nextStatus = order.status === 'PAID' ? 'ABANDONED' : 'PAID';
-      order.status = nextStatus;
-      saveLocalCache();
-      renderTable();
-      recalculateLocalStats();
-
-      // Sync with server
-      try {
-        const passcode = getSavedPasscode();
-        await fetch(`${getApiBase()}/api/admin/orders/update`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-          body: JSON.stringify({ id: orderId, status: nextStatus })
-        });
-        showToast(`✓ Order status updated to ${nextStatus}`);
-      } catch (e) {}
+    async function updateLead(id, patch) {
+      await fetch('/api/admin/orders/update', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(Object.assign({ id }, patch))
+      });
+      await loadOrders();
     }
 
-    async function markOrderContacted(orderId) {
-      const order = allOrders.find(o => o.id === orderId);
-      if (!order) return;
-
-      order.contacted = true;
-      saveLocalCache();
-      renderTable();
-
-      try {
-        const passcode = getSavedPasscode();
-        await fetch(`${getApiBase()}/api/admin/orders/update`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-          body: JSON.stringify({ id: orderId, contacted: true })
-        });
-      } catch (e) {}
+    async function saveNote(id, inputId) {
+      const val = document.getElementById(inputId).value;
+      await updateLead(id, { notes: val });
     }
 
-    async function deleteOrder(orderId) {
-      if (!confirm('Are you sure you want to delete this order?')) return;
-
-      allOrders = allOrders.filter(o => o.id !== orderId);
-      saveLocalCache();
-      renderTable();
-      recalculateLocalStats();
-
-      try {
-        const passcode = getSavedPasscode();
-        await fetch(`${getApiBase()}/api/admin/orders/delete`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-          body: JSON.stringify({ id: orderId })
-        });
-        showToast('✓ Order deleted from database');
-      } catch (e) {}
+    async function deleteLead(id) {
+      if (!confirm('Delete this lead/order?')) return;
+      await fetch('/api/admin/orders/delete', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ id })
+      });
+      await loadOrders();
     }
 
-    async function submitManualOrder() {
-      const name = document.getElementById('manualName').value.trim();
-      const phone = document.getElementById('manualPhone').value.trim();
-      const email = document.getElementById('manualEmail').value.trim();
-      const status = document.getElementById('manualStatus').value;
-      const amount = Number(document.getElementById('manualAmount').value) || 199;
-      const payment_id = document.getElementById('manualPayId').value.trim();
+    async function createManualLead(e) {
+      e.preventDefault();
+      await fetch('/api/admin/orders/create', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          name: document.getElementById('newName').value,
+          phone: document.getElementById('newPhone').value,
+          email: document.getElementById('newEmail').value,
+          amount: Number(document.getElementById('newAmount').value) || 199,
+          status: document.getElementById('newStatus').value,
+          notes: document.getElementById('newNote').value
+        })
+      });
+      closeModal('addLeadModal');
+      e.target.reset();
+      await loadOrders();
+    }
 
-      const newOrder = {
-        id: `ord_${Date.now()}`,
-        name: name,
-        phone: phone,
-        email: email,
-        amount: amount,
-        status: status,
-        contacted: false,
-        payment_id: payment_id || (status === 'PAID' ? `manual_pay_${Date.now()}` : null),
-        date: new Date().toISOString()
+    async function openCapiModal() {
+      openModal('capiModal');
+      const res = await fetch('/api/admin/capi-settings', { headers: { 'X-Admin-Passcode': passcode } });
+      const data = await res.json();
+      if (data.success && data.settings) {
+        document.getElementById('capiPixel').value = data.settings.pixel_id || '';
+        document.getElementById('capiTestCode').value = data.settings.test_code || '';
+      }
+    }
+
+    async function saveCapi(e) {
+      e.preventDefault();
+      const body = {
+        pixel_id: document.getElementById('capiPixel').value.trim(),
+        test_code: document.getElementById('capiTestCode').value.trim()
       };
-
-      allOrders.unshift(newOrder);
-      saveLocalCache();
-      renderTable();
-      recalculateLocalStats();
-      closeModal('modalAddOrder');
-
-      try {
-        const passcode = getSavedPasscode();
-        await fetch(`${getApiBase()}/api/admin/orders/create`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-          body: JSON.stringify(newOrder)
-        });
-        showToast('✓ Manual order created successfully');
-      } catch (e) {}
+      const tok = document.getElementById('capiToken').value.trim();
+      if (tok) body.access_token = tok;
+      await fetch('/api/admin/capi-settings', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify(body)
+      });
+      document.getElementById('capiStatus').textContent = 'Settings saved.';
     }
 
-    // Settings Management
-    function saveSettings() {
-      const storeInput = document.getElementById('settingStoreUrl').value.trim();
-      const apiInput = document.getElementById('settingApiUrl').value.trim();
-
-      adminSettings.customStoreUrl = storeInput;
-      adminSettings.customApiUrl = apiInput;
-
-      try {
-        localStorage.setItem(SETTINGS_KEY, JSON.stringify(adminSettings));
-      } catch(e) {}
-
-      document.getElementById('activeStoreDomain').textContent = getStoreUrl();
-      saveCapiSettings();
-
-      showToast('✓ Settings updated');
-      renderTable();
+    async function sendTestCapi() {
+      const status = document.getElementById('capiStatus');
+      status.textContent = 'Sending test event…';
+      const res = await fetch('/api/admin/capi-test', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      status.textContent = data.success ? 'Test event sent successfully!' : ('Error: ' + (data.error || 'Failed'));
     }
 
-    async function loadCapiSettings() {
-      const passcode = getSavedPasscode();
-      if (!passcode) return;
-
-      try {
-        const res = await fetch(`${getApiBase()}/api/admin/capi-settings`, {
-          headers: { 'X-Admin-Passcode': passcode }
-        });
-        const data = await res.json();
-        if (data.success) {
-          const tokenInput = document.getElementById('capiAccessTokenInput');
-          if (tokenInput && data.has_token) {
-            tokenInput.placeholder = '● Token active & configured (paste to overwrite)';
-          }
-          const testInput = document.getElementById('capiTestCodeInput');
-          if (testInput && data.test_code) {
-            testInput.value = data.test_code;
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function saveCapiSettings() {
-      const passcode = getSavedPasscode();
-      const token = document.getElementById('capiAccessTokenInput').value.trim();
-      const testCode = document.getElementById('capiTestCodeInput').value.trim();
-
-      try {
-        await fetch(`${getApiBase()}/api/admin/capi-settings`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Admin-Passcode': passcode
-          },
-          body: JSON.stringify({
-            access_token: token || undefined,
-            test_code: testCode
-          })
-        });
-      } catch (e) {}
-    }
-
-    async function triggerCapiTest(eventName = 'Purchase') {
-      const passcode = getSavedPasscode();
-      const consoleEl = document.getElementById('capiConsole');
-      consoleEl.style.display = 'block';
-      consoleEl.textContent = `> Sending test ${eventName} event to Meta Graph API v19.0...\n`;
-
-      try {
-        const res = await fetch(`${getApiBase()}/api/admin/capi-test`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Admin-Passcode': passcode
-          },
-          body: JSON.stringify({ event_name: eventName })
-        });
-        const data = await res.json();
-        consoleEl.textContent += `> Response [HTTP ${res.status}]:\n` + JSON.stringify(data, null, 2);
-      } catch (e) {
-        consoleEl.textContent += `> Request Failed: ${e.message}`;
+    // Auto-unlock if passcode already in sessionStorage
+    (async function init() {
+      if (passcode) {
+        const ok = await loadOrders();
+        if (ok) closeModal('loginOverlay');
       }
-    }
-
-    // Auto-Refresh
-    function startAutoRefresh() {
-      if (autoRefreshTimer) clearInterval(autoRefreshTimer);
-      if (countdownInterval) clearInterval(countdownInterval);
-
-      if (refreshIntervalMs <= 0) {
-        document.getElementById('autoRefreshCountdown').textContent = 'Auto-sync: Off';
-        return;
-      }
-
-      countdownSecs = Math.floor(refreshIntervalMs / 1000);
-      countdownInterval = setInterval(() => {
-        countdownSecs--;
-        if (countdownSecs <= 0) countdownSecs = Math.floor(refreshIntervalMs / 1000);
-        const cdEl = document.getElementById('autoRefreshCountdown');
-        if (cdEl) cdEl.textContent = `Auto-sync: ${countdownSecs}s`;
-      }, 1000);
-
-      autoRefreshTimer = setInterval(() => {
-        loadOrders(false);
-      }, refreshIntervalMs);
-    }
-
-    function changeAutoRefreshInterval(val) {
-      refreshIntervalMs = Number(val);
-      startAutoRefresh();
-    }
-
-    // Backup & Restore
-    function downloadJsonBackup() {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allOrders, null, 2));
-      const dlAnchor = document.createElement('a');
-      dlAnchor.setAttribute("href", dataStr);
-      dlAnchor.setAttribute("download", `dropship_orders_backup_${Date.now()}.json`);
-      document.body.appendChild(dlAnchor);
-      dlAnchor.click();
-      dlAnchor.remove();
-      showToast('✓ Backup downloaded');
-    }
-
-    function handleImportJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) throw new Error('File does not contain an array of orders');
-
-          const orderMap = new Map();
-          for (let o of allOrders) { if (o.id) orderMap.set(o.id, o); }
-          for (let o of imported) { if (o.id) orderMap.set(o.id, o); }
-
-          allOrders = Array.from(orderMap.values()).sort((a, b) => new Date(b.date) - new Date(a.date));
-          saveLocalCache();
-          renderTable();
-          recalculateLocalStats();
-
-          // Push to server
-          const passcode = getSavedPasscode();
-          await fetch(`${getApiBase()}/api/admin/orders/sync`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-            body: JSON.stringify({ orders: allOrders })
-          });
-
-          showToast(`✓ Successfully imported ${imported.length} orders`);
-          closeModal('modalBackup');
-        } catch (err) {
-          alert('Failed to import JSON: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    async function syncBrowserCacheToServer() {
-      try {
-        const passcode = getSavedPasscode();
-        const res = await fetch(`${getApiBase()}/api/admin/orders/sync`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Admin-Passcode': passcode },
-          body: JSON.stringify({ orders: allOrders })
-        });
-        const data = await res.json();
-        if (data.success) {
-          showToast(`✓ Synced ${data.count} orders to server database`);
-        }
-      } catch (e) {
-        alert('Sync error: ' + e.message);
-      }
-    }
-
-    function exportCsv() {
-      if (!allOrders.length) { alert('No orders to export.'); return; }
-      const headers = ['Order ID', 'Name', 'Phone', 'Email', 'Amount', 'Status', 'Payment ID', 'Contacted', 'Date'];
-      const rows = allOrders.map(o => [
-        o.id,
-        `"${(o.name||'').replace(/"/g, '""')}"`,
-        `"${o.phone||''}"`,
-        `"${o.email||''}"`,
-        o.amount || 199,
-        o.status,
-        `"${o.payment_id||''}"`,
-        o.contacted ? 'Yes' : 'No',
-        `"${o.date}"`
-      ]);
-
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `dropship_india_orders_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast('✓ CSV Exported');
-    }
-
-    // UI Helpers
-    function toggleAccordion(id) {
-      const el = document.getElementById(id);
-      const icon = document.getElementById(id + 'Icon');
-      if (el.style.display === 'none') {
-        el.style.display = 'block';
-        if (icon) icon.textContent = '▲ Click to Collapse';
-      } else {
-        el.style.display = 'none';
-        if (icon) icon.textContent = '▼ Click to Expand';
-      }
-    }
-
-    function copyTemplateText(elemId) {
-      let text = document.getElementById(elemId).textContent;
-      text = text.replace(/\[STORE_URL\]/g, getStoreUrl());
-      navigator.clipboard.writeText(text);
-      showToast('✓ Message copied to clipboard!');
-    }
-
-    function visitStore() {
-      window.open(getStoreUrl(), '_blank');
-    }
-
-    function openModal(id) {
-      const m = document.getElementById(id);
-      if (m) m.classList.add('open');
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      if (m) m.classList.remove('open');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toastNotice');
-      const msgEl = document.getElementById('toastMsg');
-      if (!toast || !msgEl) return;
-      msgEl.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 3000);
-    }
-
-    function timeAgo(date) {
-      const seconds = Math.floor((new Date() - date) / 1000);
-      if (seconds < 60) return 'Just now';
-      const minutes = Math.floor(seconds / 60);
-      if (minutes < 60) return `${minutes}m ago`;
-      const hours = Math.floor(minutes / 60);
-      if (hours < 24) return `${hours}h ago`;
-      const days = Math.floor(hours / 24);
-      return `${days}d ago`;
-    }
-
-    function escapeHtml(str) {
-      return (str || '').replace(/[&<>'"]/g, 
-        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-      );
-    }
-
-    // Initialize Auth & App
-    checkAuth();
+    })();
   </script>
-
 </body>
 </html>
