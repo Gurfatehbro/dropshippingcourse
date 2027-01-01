@@ -1,6 +1,0 @@
-const handleRequest = require('../../server.js');
-
-module.exports = async (req, res) => {
-  req.endpoint = '/api/admin/capi-settings';
-  return handleRequest(req, res);
-};

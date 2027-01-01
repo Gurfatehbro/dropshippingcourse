@@ -431,6 +431,16 @@ function parseBody(req) {
 function getSanitizedPath(req) {
   if (req.endpoint) return req.endpoint;
 
+  try {
+    const parsed = new URL(req.url || '/', 'http://localhost');
+    const rewrittenPath = parsed.searchParams.get('__path');
+    if (rewrittenPath) {
+      let rw = String(rewrittenPath).split('?')[0].trim().replace(/\/+/g, '/');
+      if (rw.length > 1 && rw.endsWith('/')) rw = rw.slice(0, -1);
+      return rw;
+    }
+  } catch (e) {}
+
   const candidate = req.url || 
                     req.headers['x-invoke-path'] || 
                     req.headers['x-matched-path'] || 
