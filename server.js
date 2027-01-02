@@ -21,7 +21,7 @@ const path = require('path');
         process.env[key] = val;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 })();
 
 const PORT = process.env.PORT || 3000;
@@ -127,6 +127,72 @@ function createRazorpayOrder({ amountPaise, receipt, notes }) {
   });
 }
 
+function fetchRazorpayOrderPayments(razorpayOrderId) {
+  return new Promise((resolve) => {
+    if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET || !razorpayOrderId) {
+      return resolve([]);
+    }
+    const auth = Buffer.from(`${RAZORPAY_KEY_ID}:${RAZORPAY_KEY_SECRET}`).toString('base64');
+    const req = https.request({
+      hostname: 'api.razorpay.com',
+      path: `/v1/orders/${encodeURIComponent(razorpayOrderId)}/payments`,
+      method: 'GET',
+      headers: { Authorization: `Basic ${auth}` },
+      timeout: 5000
+    }, (res) => {
+      let body = '';
+      res.on('data', chunk => { body += chunk; });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(body || '{}');
+          resolve(Array.isArray(json.items) ? json.items : []);
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    });
+    req.on('error', () => resolve([]));
+    req.on('timeout', () => { req.destroy(); resolve([]); });
+    req.end();
+  });
+}
+
+async function reconcileOrderWithRazorpay(order, req) {
+  if (!order || order.status === 'PAID') return { changed: false, order };
+  const rzpOrderId = order.razorpay_order_id || (String(order.order_id || '').startsWith('order_') ? order.order_id : '');
+  if (!rzpOrderId) return { changed: false, order };
+
+  const payments = await fetchRazorpayOrderPayments(rzpOrderId);
+  const captured = payments.find(p => p && (p.status === 'captured' || p.captured === true));
+  if (!captured) return { changed: false, order };
+
+  order.status = 'PAID';
+  order.payment_id = captured.id;
+  order.paid_at = order.paid_at || (captured.created_at ? new Date(captured.created_at * 1000).toISOString() : new Date().toISOString());
+  order.updated_at = new Date().toISOString();
+
+  if (SUPABASE_URL && SUPABASE_KEY) {
+    try {
+      await supabaseFetch(`orders?id=eq.${encodeURIComponent(order.id)}`, {
+        method: 'PATCH',
+        headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify(mapOrderForSupabase(order))
+      });
+    } catch (e) {
+      console.warn('Supabase reconcile update note:', e.message);
+    }
+  }
+
+  const capiRes = await sendMetaCapiEvent('Purchase', `ev_pur_${captured.id}`, {
+    name: order.name,
+    email: order.email,
+    phone: order.phone,
+    amount: order.amount
+  }, req).catch(err => ({ success: false, error: err.message }));
+
+  return { changed: true, order, payment: captured, capi: capiRes };
+}
+
 function readCapiConfig() {
   const envDefaults = {
     pixel_id: process.env.FB_PIXEL_ID || '',
@@ -185,7 +251,7 @@ function getEventSourceUrl(req) {
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     if (host) return `${proto}://${host}`;
   }
-  return 'https://intdropshippingcourse.vercel.app';
+  return 'https://dropshippingcourse-beige.vercel.app';
 }
 
 function sendMetaCapiEvent(eventName, eventId, { name, email, phone, amount, currency, test_code }, req) {
@@ -259,7 +325,7 @@ function sendMetaCapiEvent(eventName, eventId, { name, email, phone, amount, cur
           'Content-Type': 'application/json',
           'Content-Length': Buffer.byteLength(payloadString)
         },
-        timeout: 6000
+        timeout: 3500
       }, (postRes) => {
         let resBody = '';
         postRes.on('data', chunk => (resBody += chunk));
@@ -351,11 +417,11 @@ async function readOrders() {
           const content = fs.readFileSync(seedFile, 'utf8');
           fs.writeFileSync(ORDERS_FILE, content, 'utf8');
           return JSON.parse(content);
-        } catch (e) {}
+        } catch (e) { }
       }
       try {
         fs.writeFileSync(ORDERS_FILE, JSON.stringify([]));
-      } catch (e) {}
+      } catch (e) { }
     }
     const data = fs.readFileSync(ORDERS_FILE, 'utf8');
     return JSON.parse(data || '[]');
@@ -439,12 +505,12 @@ function getSanitizedPath(req) {
       if (rw.length > 1 && rw.endsWith('/')) rw = rw.slice(0, -1);
       return rw;
     }
-  } catch (e) {}
+  } catch (e) { }
 
-  const candidate = req.url || 
-                    req.headers['x-invoke-path'] || 
-                    req.headers['x-matched-path'] || 
-                    '/';
+  const candidate = req.url ||
+    req.headers['x-invoke-path'] ||
+    req.headers['x-matched-path'] ||
+    '/';
 
   let clean = String(candidate).split('?')[0].trim();
   clean = clean.replace(/\/+/g, '/');
@@ -535,9 +601,20 @@ async function handleRequest(req, res) {
       };
 
       orders.unshift(newOrder);
-      await saveOrders(orders);
+      if (SUPABASE_URL && SUPABASE_KEY) {
+        try {
+          await supabaseFetch('orders', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify([mapOrderForSupabase(newOrder)])
+          });
+        } catch (e) {
+          console.warn('Supabase checkout insert note:', e.message);
+        }
+      }
+      await saveOrders(orders, { skipSupabase: true });
 
-      sendMetaCapiEvent('InitiateCheckout', data.eventId, {
+      await sendMetaCapiEvent('InitiateCheckout', data.eventId, {
         name: newOrder.name,
         email: newOrder.email,
         phone: newOrder.phone,
@@ -545,7 +622,7 @@ async function handleRequest(req, res) {
         test_code: data.test_code
       }, req).catch(err => console.warn('CAPI InitiateCheckout note:', err.message));
 
-      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({
         success: true,
         orderId: newOrder.id,
@@ -558,6 +635,95 @@ async function handleRequest(req, res) {
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: false, error: err.message }));
     }
+    return;
+  }
+
+  // API 1B-2: Check & Reconcile Razorpay Order Status (handles mobile UPI Intent / In-App Browser return)
+  if ((reqPath === '/api/order/status' || reqPath.endsWith('/order/status')) && req.method === 'GET') {
+    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const orderId = (reqUrl.searchParams.get('orderId') || '').trim();
+    const razorpayOrderId = (reqUrl.searchParams.get('razorpayOrderId') || '').trim();
+
+    if (!orderId && !razorpayOrderId) {
+      res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: false, error: 'Missing orderId or razorpayOrderId' }));
+      return;
+    }
+
+    const orders = await readOrders();
+    const matched = orders.find(o =>
+      (orderId && o.id === orderId) ||
+      (razorpayOrderId && (o.razorpay_order_id === razorpayOrderId || o.order_id === razorpayOrderId))
+    );
+
+    if (!matched) {
+      res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ success: false, paid: false, error: 'Order not found' }));
+      return;
+    }
+
+    if (matched.status !== 'PAID') {
+      const rec = await reconcileOrderWithRazorpay(matched, req);
+      if (rec.changed) {
+        await saveOrders(orders, { skipSupabase: true });
+      }
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      success: true,
+      paid: matched.status === 'PAID',
+      status: matched.status,
+      orderId: matched.id,
+      razorpayOrderId: matched.razorpay_order_id || matched.order_id,
+      paymentId: matched.payment_id || null,
+      amount: matched.amount,
+      name: matched.name
+    }));
+    return;
+  }
+
+  // API 1B-3: Razorpay Webhook (payment.captured / order.paid)
+  if ((reqPath === '/api/order/webhook' || reqPath.endsWith('/order/webhook')) && req.method === 'POST') {
+    const data = await parseBody(req);
+    const event = data && data.event;
+    const paymentEntity = data && data.payload && data.payload.payment && data.payload.payment.entity;
+    const orderEntity = data && data.payload && data.payload.order && data.payload.order.entity;
+
+    if (event === 'payment.captured' || event === 'order.paid') {
+      const rzpOrderId = (paymentEntity && paymentEntity.order_id) || (orderEntity && orderEntity.id) || '';
+      const paymentId = (paymentEntity && paymentEntity.id) || `pay_${Date.now()}`;
+      if (rzpOrderId) {
+        const orders = await readOrders();
+        let matched = orders.find(o => o.razorpay_order_id === rzpOrderId || o.order_id === rzpOrderId);
+        const wasAlreadyPaid = matched && matched.status === 'PAID';
+        if (matched && !wasAlreadyPaid) {
+          matched.status = 'PAID';
+          matched.payment_id = paymentId;
+          matched.paid_at = matched.paid_at || new Date().toISOString();
+          matched.updated_at = new Date().toISOString();
+          if (SUPABASE_URL && SUPABASE_KEY) {
+            try {
+              await supabaseFetch(`orders?id=eq.${encodeURIComponent(matched.id)}`, {
+                method: 'PATCH',
+                headers: { 'Prefer': 'return=minimal' },
+                body: JSON.stringify(mapOrderForSupabase(matched))
+              });
+            } catch (e) {}
+          }
+          await saveOrders(orders, { skipSupabase: true });
+          await sendMetaCapiEvent('Purchase', `ev_pur_${paymentId}`, {
+            name: matched.name,
+            email: matched.email,
+            phone: matched.phone,
+            amount: matched.amount
+          }, req).catch(err => console.warn('CAPI Webhook Purchase note:', err.message));
+        }
+      }
+    }
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ received: true }));
     return;
   }
 
@@ -609,6 +775,7 @@ async function handleRequest(req, res) {
       matched.status = 'PAID';
       matched.payment_id = razorpay_payment_id;
       matched.paid_at = matched.paid_at || new Date().toISOString();
+      matched.updated_at = new Date().toISOString();
     } else {
       matched = {
         id: orderId || `ord_${Date.now()}`,
@@ -627,24 +794,37 @@ async function handleRequest(req, res) {
       orders.unshift(matched);
     }
 
-    await saveOrders(orders);
+    if (SUPABASE_URL && SUPABASE_KEY) {
+      try {
+        await supabaseFetch('orders', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([mapOrderForSupabase(matched)])
+        });
+      } catch (e) {
+        console.warn('Supabase verify upsert note:', e.message);
+      }
+    }
+    await saveOrders(orders, { skipSupabase: true });
 
+    let capiResult = null;
     if (!wasAlreadyPaid) {
-      sendMetaCapiEvent('Purchase', eventId || `ev_pur_${razorpay_payment_id}`, {
+      capiResult = await sendMetaCapiEvent('Purchase', eventId || `ev_pur_${razorpay_payment_id}`, {
         name: matched.name,
         email: matched.email,
         phone: matched.phone,
         amount: matched.amount,
         test_code
-      }, req).catch(err => console.warn('CAPI Purchase note:', err.message));
+      }, req).catch(err => ({ success: false, error: err.message }));
     }
 
-    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({
       success: true,
       verified: true,
       paymentId: razorpay_payment_id,
-      amount: matched.amount
+      amount: matched.amount,
+      capiSent: Boolean(capiResult && capiResult.success)
     }));
     return;
   }
@@ -742,6 +922,20 @@ async function handleRequest(req, res) {
     }
 
     const orders = await readOrders();
+
+    // Auto-reconcile any recent ABANDONED orders against Razorpay (catches mobile UPI Intent payments)
+    const cutoffMs = Date.now() - 48 * 60 * 60 * 1000;
+    const toReconcile = orders
+      .filter(o => o.status !== 'PAID' && (o.razorpay_order_id || String(o.order_id || '').startsWith('order_')) && new Date(o.date).getTime() >= cutoffMs)
+      .slice(0, 10);
+
+    if (toReconcile.length > 0) {
+      const results = await Promise.all(toReconcile.map(o => reconcileOrderWithRazorpay(o, req)));
+      if (results.some(r => r.changed)) {
+        await saveOrders(orders, { skipSupabase: true });
+      }
+    }
+
     const paidOrders = orders.filter(o => o.status === 'PAID');
     const abandonedOrders = orders.filter(o => o.status === 'ABANDONED');
     const contactedOrders = orders.filter(o => o.contacted === true || o.status === 'CONTACTED');

@@ -1582,6 +1582,72 @@
       }
     }
 
+    let activePollTimer = null;
+    let completedOrderIds = new Set();
+
+    function stopOrderPolling() {
+      if (activePollTimer) {
+        clearInterval(activePollTimer);
+        activePollTimer = null;
+      }
+    }
+
+    async function checkPendingOrderStatus(pending) {
+      if (!pending || (!pending.orderId && !pending.razorpayOrderId)) return false;
+      const key = pending.razorpayOrderId || pending.orderId;
+      if (completedOrderIds.has(key)) return true;
+      try {
+        const qs = new URLSearchParams({
+          orderId: pending.orderId || '',
+          razorpayOrderId: pending.razorpayOrderId || ''
+        }).toString();
+        const res = await fetch('/api/order/status?' + qs, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const statusData = await res.json();
+        if (statusData && statusData.paid) {
+          completedOrderIds.add(key);
+          stopOrderPolling();
+          try { localStorage.removeItem('pending_rzp_order'); } catch (e) {}
+
+          const purchaseEventId = 'ev_pur_' + (statusData.paymentId || Date.now());
+          try {
+            if (typeof window.fbq === 'function') {
+              window.fbq('track', 'Purchase', {
+                value: Number(statusData.amount || BASE_PRICE),
+                currency: 'INR',
+                content_name: 'International Dropshipping 18-Page Beginner Guide (13 Chapters + Templates)',
+                content_type: 'product',
+                num_items: 1
+              }, { eventID: purchaseEventId });
+            }
+          } catch (fbErr) {}
+
+          finishOrder(statusData.name || pending.name || 'Customer', statusData.paymentId || pending.razorpayOrderId, statusData.amount || BASE_PRICE);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function resumePendingOrderCheck() {
+      try {
+        const raw = localStorage.getItem('pending_rzp_order');
+        if (!raw) return;
+        const pending = JSON.parse(raw);
+        if (pending && Date.now() - (pending.ts || 0) < 30 * 60 * 1000) {
+          checkPendingOrderStatus(pending);
+        } else {
+          localStorage.removeItem('pending_rzp_order');
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resumePendingOrderCheck();
+    });
+    window.addEventListener('focus', resumePendingOrderCheck);
+    window.addEventListener('load', resumePendingOrderCheck);
+
     function finishOrder(name, payId, amountInr) {
       const btn = document.getElementById('payButton');
       btn.disabled = false;
@@ -1689,6 +1755,7 @@
               color: '#141518'
             },
             handler: async function (response) {
+              stopOrderPolling();
               btn.textContent = "Verifying Payment...";
               const purchaseEventId = 'ev_pur_' + (response.razorpay_payment_id || Date.now());
 
@@ -1713,6 +1780,9 @@
                 if (!verifyRes.ok || !verifyData.verified) {
                   throw new Error(verifyData.error || 'Payment verification failed');
                 }
+
+                completedOrderIds.add(data.razorpayOrderId || data.orderId);
+                try { localStorage.removeItem('pending_rzp_order'); } catch (e) {}
 
                 try {
                   if (typeof window.fbq === 'function') {
@@ -1747,15 +1817,27 @@
               }
             },
             modal: {
-              ondismiss: function () {
-                btn.disabled = false;
-                btn.textContent = "Pay ₹199 & Download Playbook →";
+              ondismiss: async function () {
+                const pendingObj = { orderId: data.orderId, razorpayOrderId: data.razorpayOrderId, name, ts: Date.now() };
+                const paid = await checkPendingOrderStatus(pendingObj);
+                if (!paid) {
+                  stopOrderPolling();
+                  btn.disabled = false;
+                  btn.textContent = "Pay ₹199 & Download Playbook →";
+                }
               }
             }
           };
 
+          const pendingObj = { orderId: data.orderId, razorpayOrderId: data.razorpayOrderId, name, ts: Date.now() };
+          try { localStorage.setItem('pending_rzp_order', JSON.stringify(pendingObj)); } catch (e) {}
+          stopOrderPolling();
+          activePollTimer = setInterval(() => { checkPendingOrderStatus(pendingObj); }, 3500);
+
           const rzp = new window.Razorpay(options);
           rzp.on('payment.failed', function (failedRes) {
+            stopOrderPolling();
+            try { localStorage.removeItem('pending_rzp_order'); } catch (e) {}
             alert('Payment was not completed: ' + (failedRes.error && failedRes.error.description ? failedRes.error.description : 'Cancelled'));
             btn.disabled = false;
             btn.textContent = "Pay ₹199 & Download Playbook →";
